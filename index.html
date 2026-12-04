@@ -25,445 +25,66 @@
             --border: #334155;
             --radius: 14px;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            padding-bottom: 84px;
-            line-height: 1.45;
-        }
-
-        /* Header */
-        .app-header {
-            position: sticky;
-            top: 0;
-            z-index: 40;
-            background: rgba(15, 23, 42, 0.92);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--border);
-            padding: 12px 16px;
-        }
-
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-
-        .hero-badge {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .level-circle {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent), var(--purple));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 1rem;
-            box-shadow: 0 0 12px var(--accent-glow);
-        }
-
-        .hero-info h1 {
-            font-size: 1rem;
-            font-weight: 700;
-        }
-
-        .hero-info span {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-        }
-
-        .currencies {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .pill {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .xp-bar-wrap {
-            width: 100%;
-            height: 8px;
-            background: #090d16;
-            border-radius: 999px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-        }
-
-        .xp-bar-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--accent), var(--purple));
-            width: 0%;
-            transition: width 0.35s ease;
-        }
-
-        .xp-meta {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        /* Layout & Cards */
-        .container {
-            max-width: 640px;
-            margin: 0 auto;
-            padding: 14px;
-        }
-
-        .tab-section {
-            display: none;
-        }
-
-        .tab-section.active {
-            display: block;
-            animation: fadeIn 0.2s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 14px;
-            margin-bottom: 14px;
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .card-title {
-            font-size: 1rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .subtext {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-        }
-
-        /* Buttons & Inputs */
-        .btn {
-            background: var(--accent);
-            color: #090d16;
-            border: none;
-            border-radius: 10px;
-            padding: 10px 14px;
-            font-weight: 700;
-            font-size: 0.88rem;
-            cursor: pointer;
-            transition: transform 0.1s, opacity 0.2s;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-
-        .btn:active {
-            transform: scale(0.97);
-        }
-
-        .btn:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
-
-        .btn-secondary {
-            background: #334155;
-            color: var(--text-main);
-        }
-
-        .btn-success {
-            background: var(--success);
-            color: #052e16;
-        }
-
-        .btn-warning {
-            background: var(--warning);
-            color: #1c1917;
-        }
-
-        .btn-danger {
-            background: rgba(239, 68, 68, 0.18);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.4);
-        }
-
-        .btn-sm {
-            padding: 6px 10px;
-            font-size: 0.78rem;
-            border-radius: 8px;
-        }
-
-        .btn-block {
-            width: 100%;
-        }
-
-        input[type="text"], input[type="number"], select {
-            width: 100%;
-            background: #0f172a;
-            border: 1px solid var(--border);
-            color: var(--text-main);
-            padding: 9px 11px;
-            border-radius: 9px;
-            font-size: 0.9rem;
-            margin-top: 4px;
-            margin-bottom: 10px;
-        }
-
-        label {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        /* Grids */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-
-        .stat-box {
-            background: #0f172a;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px;
-        }
-
-        .stat-label {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .stat-val {
-            font-size: 1.15rem;
-            font-weight: 800;
-            margin-top: 2px;
-        }
-
-        /* Muscle bars */
-        .muscle-row {
-            margin-bottom: 10px;
-        }
-
-        .muscle-top {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.83rem;
-            margin-bottom: 4px;
-        }
-
-        .mini-bar {
-            height: 6px;
-            background: #0f172a;
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .mini-fill {
-            height: 100%;
-            background: var(--accent);
-            border-radius: 999px;
-            transition: width 0.3s ease;
-        }
-
-        /* Exercise items */
-        .exercise-item {
-            background: #0f172a;
-            border: 1px solid var(--border);
-            border-radius: 11px;
-            padding: 12px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .exercise-info h4 {
-            font-size: 0.94rem;
-            margin-bottom: 2px;
-        }
-
-        .tag {
-            display: inline-block;
-            font-size: 0.7rem;
-            padding: 2px 7px;
-            border-radius: 6px;
-            background: #1e293b;
-            color: var(--accent);
-            border: 1px solid var(--border);
-            margin-right: 4px;
-        }
-
-        /* Boss */
-        .boss-card {
-            border-color: rgba(239, 68, 68, 0.45);
-            background: linear-gradient(180deg, #261622 0%, #1e293b 100%);
-        }
-
-        .boss-hp-bar {
-            height: 14px;
-            background: #090d16;
-            border-radius: 999px;
-            overflow: hidden;
-            border: 1px solid rgba(239, 68, 68, 0.5);
-            margin: 8px 0;
-        }
-
-        .boss-hp-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #dc2626, #f97316);
-            transition: width 0.3s ease;
-        }
-
-        .timer-box {
-            font-size: 1.5rem;
-            font-weight: 800;
-            font-variant-numeric: tabular-nums;
-            text-align: center;
-            padding: 8px;
-            background: #0f172a;
-            border-radius: 10px;
-            margin: 8px 0;
-            border: 1px solid var(--border);
-        }
-
-        /* Quest & Shop */
-        .quest-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px;
-            background: #0f172a;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            margin-bottom: 8px;
-        }
-
-        .quest-done {
-            opacity: 0.6;
-            border-color: rgba(34, 197, 94, 0.4);
-        }
-
-        /* Bottom Nav */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(15, 23, 42, 0.96);
-            backdrop-filter: blur(10px);
-            border-top: 1px solid var(--border);
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            padding: 6px 4px;
-            z-index: 50;
-        }
-
-        .nav-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 3px;
-            font-size: 0.72rem;
-            font-weight: 600;
-            padding: 4px;
-            cursor: pointer;
-        }
-
-        .nav-btn.active {
-            color: var(--accent);
-        }
-
-        .nav-icon {
-            font-size: 1.2rem;
-        }
-
-       /* Toast */
-        .toast {
-            position: fixed;
-            top: 76px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-16px);
-            background: #0f172a;
-            color: var(--text-main);
-            border: 1px solid var(--accent);
-            padding: 9px 16px;
-            border-radius: 999px;
-            font-size: 0.84rem;
-            font-weight: 600;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.25s ease;
-            z-index: 100;
-            white-space: nowrap;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        .sync-badge {
-            font-size: 0.75rem;
-            padding: 4px 8px;
-            border-radius: 6px;
-            background: #0f172a;
-            border: 1px solid var(--border);
-            display: inline-block;
-            margin-bottom: 8px;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-dark); color: var(--text-main); padding-bottom: 84px; line-height: 1.45; }
+        .app-header { position: sticky; top: 0; z-index: 40; background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .hero-badge { display: flex; align-items: center; gap: 10px; }
+        .level-circle { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--purple)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1rem; box-shadow: 0 0 12px var(--accent-glow); }
+        .hero-info h1 { font-size: 1rem; font-weight: 700; }
+        .hero-info span { font-size: 0.78rem; color: var(--text-muted); }
+        .currencies { display: flex; gap: 10px; align-items: center; }
+        .pill { background: var(--bg-card); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+        .xp-bar-wrap { width: 100%; height: 8px; background: #090d16; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+        .xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--purple)); width: 0%; transition: width 0.35s ease; }
+        .xp-meta { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
+        .container { max-width: 640px; margin: 0 auto; padding: 14px; }
+        .tab-section { display: none; }
+        .tab-section.active { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+        .subtext { font-size: 0.82rem; color: var(--text-muted); }
+        .btn { background: var(--accent); color: #090d16; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: transform 0.1s, opacity 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-secondary { background: #334155; color: var(--text-main); }
+        .btn-success { background: var(--success); color: #052e16; }
+        .btn-warning { background: var(--warning); color: #1c1917; }
+        .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+        .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+        .btn-block { width: 100%; }
+        input[type="text"], input[type="number"], select { width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text-main); padding: 9px 11px; border-radius: 9px; font-size: 0.9rem; margin-top: 4px; margin-bottom: 10px; }
+        label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .stat-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+        .stat-label { font-size: 0.75rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+        .stat-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
+        .muscle-row { margin-bottom: 10px; }
+        .muscle-top { display: flex; justify-content: space-between; font-size: 0.83rem; margin-bottom: 4px; }
+        .mini-bar { height: 6px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+        .mini-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s ease; }
+        .exercise-item { background: #0f172a; border: 1px solid var(--border); border-radius: 11px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .exercise-info h4 { font-size: 0.94rem; margin-bottom: 2px; }
+        .tag { display: inline-block; font-size: 0.7rem; padding: 2px 7px; border-radius: 6px; background: #1e293b; color: var(--accent); border: 1px solid var(--border); margin-right: 4px; }
+        .boss-card { border-color: rgba(239, 68, 68, 0.45); background: linear-gradient(180deg, #261622 0%, #1e293b 100%); }
+        .boss-hp-bar { height: 14px; background: #090d16; border-radius: 999px; overflow: hidden; border: 1px solid rgba(239, 68, 68, 0.5); margin: 8px 0; }
+        .boss-hp-fill { height: 100%; background: linear-gradient(90deg, #dc2626, #f97316); transition: width 0.3s ease; }
+        .timer-box { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; padding: 8px; background: #0f172a; border-radius: 10px; margin: 8px 0; border: 1px solid var(--border); }
+        .quest-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #0f172a; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 8px; }
+        .quest-done { opacity: 0.6; border-color: rgba(34, 197, 94, 0.4); }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px; z-index: 50; }
+        .nav-btn { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.72rem; font-weight: 600; padding: 4px; cursor: pointer; }
+        .nav-btn.active { color: var(--accent); }
+        .nav-icon { font-size: 1.2rem; }
+        .toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-16px); background: #0f172a; color: var(--text-main); border: 1px solid var(--accent); padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.45); opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 100; white-space: nowrap; }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .sync-badge { font-size: 0.75rem; padding: 4px 8px; border-radius: 6px; background: #0f172a; border: 1px solid var(--border); display: inline-block; margin-bottom: 8px; }
     </style>
 </head>
 <body>
-
 <div id="toast" class="toast"></div>
-
 <header class="app-header">
     <div class="header-top">
         <div class="hero-badge">
@@ -478,32 +99,22 @@
             <div class="pill" title="Zlaťáky">🪙 <span id="hdr-gold">50</span></div>
         </div>
     </div>
-    <div class="xp-bar-wrap">
-        <div class="xp-bar-fill" id="hdr-xp-bar"></div>
-    </div>
+    <div class="xp-bar-wrap"><div class="xp-bar-fill" id="hdr-xp-bar"></div></div>
     <div class="xp-meta">
         <span id="hdr-xp-text">0 / 100 XP</span>
-        <span id="hdr-buff-text">Výživa: +0% XP</span>
+        <span id="hdr-buff-text">Bonus XP: +0 %</span>
     </div>
 </header>
-
 <main class="container">
-
-    <!-- TAB 1: TRÉNINK -->
     <section id="tab-train" class="tab-section active">
         <div class="card">
             <div class="card-header">
                 <div class="card-title">🧪 Elixír výživy (Kalorické tabulky)</div>
                 <span class="tag" id="elixir-status">Neaktivní</span>
             </div>
-            <p class="subtext" style="margin-bottom: 10px;">
-                Držíš dnes kalorický deficit a bílkoviny? Aktivuj elixír pro <strong>+25 % XP</strong> na všechny dnešní cviky.
-            </p>
-            <button class="btn btn-success btn-block" id="btn-elixir" onclick="activateElixir()">
-                Vypít Elixír výživy (+25 % XP dnes)
-            </button>
+            <p class="subtext" style="margin-bottom: 10px;">Splnil jsi dnes kalorický cíl a bílkoviny? Potvrzením si nastavíš buff <strong>+25 % XP</strong> na celý zítřejší den.</p>
+            <button class="btn btn-success btn-block" id="btn-elixir" onclick="activateElixir()">Potvrdit splnění cíle (buff +25 % XP zítra)</button>
         </div>
-
         <div class="card">
             <div class="card-header">
                 <div class="card-title">⚔️ Denní questy</div>
@@ -511,7 +122,6 @@
             </div>
             <div id="daily-quests-list"></div>
         </div>
-
         <div class="card">
             <div class="card-header">
                 <div class="card-title">🏋️ Rychlý trénink (Série)</div>
@@ -525,48 +135,33 @@
                     <option value="mobility">Mobilita & Flexibilita</option>
                 </select>
             </div>
-            <p class="subtext" style="margin-bottom: 10px;">
-                Doporučené počty se automaticky přizpůsobují tvé kalibraci v záložce Hrdina.
-            </p>
+            <p class="subtext" style="margin-bottom: 10px;">Doporučené počty se automaticky přizpůsobují tvé kalibraci v záložce Hrdina.</p>
             <div id="exercises-list"></div>
         </div>
     </section>
-
-    <!-- TAB 2: BOSS -->
     <section id="tab-boss" class="tab-section">
         <div class="card boss-card">
             <div class="card-header">
                 <div class="card-title" id="boss-name">👹 Železný Golem (Úroveň 1)</div>
                 <span class="tag" id="boss-hp-text">500 / 500 HP</span>
             </div>
-            <div class="boss-hp-bar">
-                <div class="boss-hp-fill" id="boss-hp-fill" style="width: 100%;"></div>
-            </div>
-            <p class="subtext" id="boss-desc" style="margin-bottom: 10px;">
-                Poraz bosse sériemi cviků nebo výdrží na čas. Za vítězství získáš bonusové zlaťáky a trofej!
-            </p>
-
+            <div class="boss-hp-bar"><div class="boss-hp-fill" id="boss-hp-fill" style="width: 100%;"></div></div>
+            <p class="subtext" id="boss-desc" style="margin-bottom: 10px;">Poraz bosse sériemi cviků nebo výdrží na čas. Za vítězství získáš bonusové zlaťáky a trofej!</p>
             <div class="timer-box" id="boss-timer">00:45</div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
                 <button class="btn btn-secondary" id="btn-timer-toggle" onclick="toggleBossTimer()">▶️ Start časovače</button>
                 <button class="btn btn-secondary" onclick="resetBossTimer()">🔄 Reset (45s)</button>
             </div>
-
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                 <button class="btn btn-warning" onclick="attackBoss('timer')">⏱️ Útok výdrží (Plank)</button>
                 <button class="btn" onclick="attackBoss('burst')">💥 Výbušná série</button>
             </div>
         </div>
-
         <div class="card">
-            <div class="card-header">
-                <div class="card-title">🏆 Poražení bossové & Trofeje</div>
-            </div>
+            <div class="card-header"><div class="card-title">🏆 Poražení bossové & Trofeje</div></div>
             <div id="trophies-list" class="subtext">Zatím jsi neporazil žádného bosse.</div>
         </div>
     </section>
-
-    <!-- TAB 3: KOVÁRNA -->
     <section id="tab-shop" class="tab-section">
         <div class="card">
             <div class="card-header">
@@ -576,8 +171,6 @@
             <div id="shop-list"></div>
         </div>
     </section>
-
-    <!-- TAB 4: HRDINA & SUPABASE -->
     <section id="tab-hero" class="tab-section">
         <div class="card">
             <div class="card-header">
@@ -585,120 +178,58 @@
                 <button class="btn btn-sm btn-secondary" onclick="syncFromSupabase()">🔄 Načíst</button>
             </div>
             <div class="sync-badge" id="sync-status">Stav: Pouze lokální úložiště (localStorage)</div>
-            <p class="subtext" style="margin-bottom: 10px;">
-                Zadej Project URL a Publishable (anon) klíč ze Supabase pro ukládání do PostgreSQL.
-            </p>
+            <p class="subtext" style="margin-bottom: 10px;">Zadej Project URL a Publishable (anon) klíč ze Supabase pro ukládání do PostgreSQL.</p>
             <label for="sb-url">Project URL</label>
             <input type="text" id="sb-url" placeholder="https://tvoje-id.supabase.co">
-
             <label for="sb-key">Publishable / Anon Key</label>
             <input type="text" id="sb-key" placeholder="sb_publishable_...">
-
             <label for="sb-profile">Kód profilu (profile_code)</label>
             <input type="text" id="sb-profile" placeholder="MELKYZ-01">
-
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                 <button class="btn" onclick="saveSupabaseConfig()">💾 Uložit připojení</button>
                 <button class="btn btn-success" onclick="uploadLocalToSupabase()">⬆️ Nahrát lokální data</button>
             </div>
         </div>
-
         <div class="card">
-            <div class="card-header">
-                <div class="card-title">📊 Atributy postavy</div>
-            </div>
+            <div class="card-header"><div class="card-title">📊 Atributy postavy</div></div>
             <div class="stats-grid" id="hero-stats-grid"></div>
         </div>
-
         <div class="card">
-            <div class="card-header">
-                <div class="card-title">💪 Úroveň svalových partií</div>
-            </div>
+            <div class="card-header"><div class="card-title">💪 Úroveň svalových partií</div></div>
             <div id="muscle-levels-list"></div>
         </div>
-
         <div class="card">
-            <div class="card-header">
-                <div class="card-title">🎯 Kalibrace maxima (1 série)</div>
-            </div>
-            <p class="subtext" style="margin-bottom: 10px;">
-                Nastav své aktuální maximum na jednu sérii. Aplikace ti podle toho upraví doporučené počty opakování.
-            </p>
+            <div class="card-header"><div class="card-title">🎯 Kalibrace maxima (1 série)</div></div>
+            <p class="subtext" style="margin-bottom: 10px;">Nastav své aktuální maximum na jednu sérii. Aplikace ti podle toho upraví doporučené počty opakování.</p>
             <label>Přezdívka hrdiny</label>
             <input type="text" id="cal-name" value="Melkyz">
-
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                <div>
-                    <label>Max kliků</label>
-                    <input type="number" id="cal-pushups" min="1" value="15">
-                </div>
-                <div>
-                    <label>Max dřepů</label>
-                    <input type="number" id="cal-squats" min="1" value="25">
-                </div>
-                <div>
-                    <label>Max plank (sekundy)</label>
-                    <input type="number" id="cal-plank" min="10" value="45">
-                </div>
-                <div>
-                    <label>Max výpadů (celkem)</label>
-                    <input type="number" id="cal-lunges" min="2" value="16">
-                </div>
+                <div><label>Max kliků</label><input type="number" id="cal-pushups" min="1" value="15"></div>
+                <div><label>Max dřepů</label><input type="number" id="cal-squats" min="1" value="25"></div>
+                <div><label>Max plank (sekundy)</label><input type="number" id="cal-plank" min="10" value="45"></div>
+                <div><label>Max výpadů (celkem)</label><input type="number" id="cal-lunges" min="2" value="16"></div>
             </div>
             <button class="btn btn-block" onclick="saveCalibration()">Uložit kalibraci</button>
         </div>
-
         <div class="card">
-            <div class="card-header">
-                <div class="card-title">⚙️ Správa lokálních dat</div>
-            </div>
+            <div class="card-header"><div class="card-title">⚙️ Správa lokálních dat</div></div>
             <button class="btn btn-danger btn-block" onclick="resetGame()">Resetovat lokální postup</button>
         </div>
     </section>
-
 </main>
-
 <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="switchTab('train', this)">
-        <span class="nav-icon">⚔️</span>
-        <span>Trénink</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('boss', this)">
-        <span class="nav-icon">👹</span>
-        <span>Boss</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('shop', this)">
-        <span class="nav-icon">⚒️</span>
-        <span>Kovárna</span>
-    </button>
-    <button class="nav-btn" onclick="switchTab('hero', this)">
-        <span class="nav-icon">🛡️</span>
-        <span>Hrdina</span>
-    </button>
+    <button class="nav-btn active" onclick="switchTab('train', this)"><span class="nav-icon">⚔️</span><span>Trénink</span></button>
+    <button class="nav-btn" onclick="switchTab('boss', this)"><span class="nav-icon">👹</span><span>Boss</span></button>
+    <button class="nav-btn" onclick="switchTab('shop', this)"><span class="nav-icon">⚒️</span><span>Kovárna</span></button>
+    <button class="nav-btn" onclick="switchTab('hero', this)"><span class="nav-icon">🛡️</span><span>Hrdina</span></button>
 </nav>
-
 <script>
     const STORAGE_KEY = 'ironbody_rpg_state_v1';
     const SB_CFG_KEY = 'ironbody_supabase_cfg_v1';
-
-    // Volitelně můžeš vyplnit přímo sem, ať se nemusí zadávat v prohlížeči:
-    const DEFAULT_SUPABASE_CONFIG = {
-        url: '',
-        key: '',
-        profileCode: 'MELKYZ-01'
-    };
-
+    const DEFAULT_SUPABASE_CONFIG = { url: '', key: '', profileCode: 'MELKYZ-01' };
     const TODAY = new Date().toISOString().slice(0, 10);
-
-    const MUSCLE_NAMES = {
-        chest: 'Hrudník & Triceps',
-        back: 'Záda & Biceps',
-        legs: 'Nohy',
-        core: 'Střed těla (Core)',
-        cardio: 'Kondice',
-        mobility: 'Mobilita & Flexibilita'
-    };
-
+    const TOMORROW = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const MUSCLE_NAMES = { chest: 'Hrudník & Triceps', back: 'Záda & Biceps', legs: 'Nohy', core: 'Střed těla (Core)', cardio: 'Kondice', mobility: 'Mobilita & Flexibilita' };
     const EXERCISES = [
         { id: 'pushups', name: 'Klasické kliky', muscle: 'chest', calKey: 'pushups', ratio: 0.65, unit: 'opak.', baseXp: 25, baseGold: 8, stat: 'str' },
         { id: 'incline_pushups', name: 'Kliky se širokým úchopem', muscle: 'chest', calKey: 'pushups', ratio: 0.6, unit: 'opak.', baseXp: 24, baseGold: 8, stat: 'str' },
@@ -712,76 +243,41 @@
         { id: 'deep_squat', name: 'Hluboký dřep + protažení kyčlí', muscle: 'mobility', calKey: 'plank', ratio: 0.9, unit: 's', baseXp: 20, baseGold: 7, stat: 'mob' },
         { id: 'thoracic', name: 'Kočka-kráva & rotace hrudníku', muscle: 'mobility', calKey: 'plank', ratio: 0.8, unit: 's', baseXp: 20, baseGold: 7, stat: 'mob' }
     ];
-
     const SHOP_ITEMS = [
         { id: 'chalk', name: 'Magnézium šampionů', desc: '+10 % XP ze všech cviků', cost: 120, xpBonus: 0.10, dmgBonus: 0 },
         { id: 'wraps', name: 'Zápěstní bandáže', desc: '+15 % poškození bossům', cost: 160, xpBonus: 0, dmgBonus: 0.15 },
         { id: 'mat', name: 'Prémiová podložka', desc: '+15 % XP za Core a Mobilitu', cost: 200, xpBonus: 0.15, dmgBonus: 0 },
         { id: 'belt', name: 'Opasek železné vůle', desc: '+20 % poškození bossům a +10 % XP', cost: 350, xpBonus: 0.10, dmgBonus: 0.20 }
     ];
-
     const BOSSES = [
         { name: 'Železný Golem', maxHp: 500, rewardGold: 100, trophy: '🗿 Jádro Železného Golema' },
         { name: 'Stínový Pán Lenosti', maxHp: 850, rewardGold: 160, trophy: '🌑 Plášť Pána Lenosti' },
         { name: 'Titán Gravitace', maxHp: 1300, rewardGold: 250, trophy: '⚡ Koruna Titána Gravitace' },
         { name: 'Drak Kalisteniky', maxHp: 2000, rewardGold: 400, trophy: '🐉 Šupina Draka Kalisteniky' }
     ];
-
     function defaultState() {
         return {
-            name: 'Melkyz',
-            level: 1,
-            xp: 0,
-            gold: 50,
-            streak: 1,
-            lastActiveDate: TODAY,
-            elixirDate: '',
+            name: 'Melkyz', level: 1, xp: 0, gold: 50, streak: 1, lastActiveDate: TODAY,
+            elixirDate: '', elixirActiveDate: '', elixirScheduledFor: '',
             stats: { str: 5, end: 5, agi: 5, mob: 5 },
-            muscles: {
-                chest: { level: 1, xp: 0 },
-                back: { level: 1, xp: 0 },
-                legs: { level: 1, xp: 0 },
-                core: { level: 1, xp: 0 },
-                cardio: { level: 1, xp: 0 },
-                mobility: { level: 1, xp: 0 }
-            },
+            muscles: { chest: { level: 1, xp: 0 }, back: { level: 1, xp: 0 }, legs: { level: 1, xp: 0 }, core: { level: 1, xp: 0 }, cardio: { level: 1, xp: 0 }, mobility: { level: 1, xp: 0 } },
             calibration: { pushups: 15, squats: 25, plank: 45, lunges: 16 },
-            dailyQuests: {
-                date: TODAY,
-                setsDone: 0,
-                mobilityDone: false,
-                elixirDone: false
-            },
-            bossIndex: 0,
-            bossHp: 500,
-            trophies: [],
-            ownedItems: []
+            dailyQuests: { date: TODAY, setsDone: 0, mobilityDone: false, elixirDone: false },
+            bossIndex: 0, bossHp: 500, trophies: [], ownedItems: []
         };
     }
-
     let state = loadLocalState();
     let supabaseClient = null;
     let dbProfileId = null;
-
     function loadLocalState() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) return defaultState();
             const parsed = JSON.parse(raw);
             const base = defaultState();
-            return {
-                ...base,
-                ...parsed,
-                stats: { ...base.stats, ...(parsed.stats || {}) },
-                muscles: { ...base.muscles, ...(parsed.muscles || {}) },
-                calibration: { ...base.calibration, ...(parsed.calibration || {}) },
-                dailyQuests: { ...base.dailyQuests, ...(parsed.dailyQuests || {}) }
-            };
-        } catch (e) {
-            return defaultState();
-        }
+            return { ...base, ...parsed, stats: { ...base.stats, ...(parsed.stats || {}) }, muscles: { ...base.muscles, ...(parsed.muscles || {}) }, calibration: { ...base.calibration, ...(parsed.calibration || {}) }, dailyQuests: { ...base.dailyQuests, ...(parsed.dailyQuests || {}) } };
+        } catch (e) { return defaultState(); }
     }
-
     function checkNewDay() {
         if (state.lastActiveDate !== TODAY) {
             const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
@@ -789,15 +285,10 @@
             state.lastActiveDate = TODAY;
         }
         if (state.dailyQuests.date !== TODAY) {
-            state.dailyQuests = {
-                date: TODAY,
-                setsDone: 0,
-                mobilityDone: false,
-                elixirDone: (state.elixirDate === TODAY)
-            };
+            const isElixirDone = state.elixirScheduledFor === TODAY || state.elixirActiveDate === TODAY || state.elixirDate === TODAY;
+            state.dailyQuests = { date: TODAY, setsDone: 0, mobilityDone: false, elixirDone: isElixirDone };
         }
     }
-
     function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
@@ -805,21 +296,12 @@
         clearTimeout(window._toastTimer);
         window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
     }
-
-    // --- SUPABASE INTEGRATION ---
     function getSupabaseConfig() {
         try {
             const saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || '{}');
-            return {
-                url: (saved.url || DEFAULT_SUPABASE_CONFIG.url || '').trim().replace(/\/$/, ''),
-                key: (saved.key || DEFAULT_SUPABASE_CONFIG.key || '').trim(),
-                profileCode: (saved.profileCode || DEFAULT_SUPABASE_CONFIG.profileCode || 'MELKYZ-01').trim()
-            };
-        } catch (e) {
-            return DEFAULT_SUPABASE_CONFIG;
-        }
+            return { url: (saved.url || DEFAULT_SUPABASE_CONFIG.url || '').trim().replace(/\/$/, ''), key: (saved.key || DEFAULT_SUPABASE_CONFIG.key || '').trim(), profileCode: (saved.profileCode || DEFAULT_SUPABASE_CONFIG.profileCode || 'MELKYZ-01').trim() };
+        } catch (e) { return DEFAULT_SUPABASE_CONFIG; }
     }
-
     function setSyncStatus(text, isError = false) {
         const el = document.getElementById('sync-status');
         if (!el) return;
@@ -827,353 +309,180 @@
         el.style.borderColor = isError ? 'var(--danger)' : 'var(--border)';
         el.style.color = isError ? '#fca5a5' : 'var(--text-main)';
     }
-
     function initSupabase() {
         const cfg = getSupabaseConfig();
         document.getElementById('sb-url').value = cfg.url;
         document.getElementById('sb-key').value = cfg.key;
         document.getElementById('sb-profile').value = cfg.profileCode;
-
-        if (!cfg.url || !cfg.key || !window.supabase) {
-            supabaseClient = null;
-            setSyncStatus('Pouze lokální úložiště (doplň URL a klíč)');
-            return false;
-        }
-        try {
-            supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
-            setSyncStatus('Připraveno (' + cfg.profileCode + ')');
-            return true;
-        } catch (e) {
-            supabaseClient = null;
-            setSyncStatus('Chyba inicializace Supabase', true);
-            return false;
-        }
+        if (!cfg.url || !cfg.key || !window.supabase) { supabaseClient = null; setSyncStatus('Pouze lokální úložiště (doplň URL a klíč)'); return false; }
+        try { supabaseClient = window.supabase.createClient(cfg.url, cfg.key); setSyncStatus('Připraveno (' + cfg.profileCode + ')'); return true; }
+        catch (e) { supabaseClient = null; setSyncStatus('Chyba inicializace Supabase', true); return false; }
     }
-
     async function saveSupabaseConfig() {
-        const cfg = {
-            url: document.getElementById('sb-url').value.trim().replace(/\/$/, ''),
-            key: document.getElementById('sb-key').value.trim(),
-            profileCode: document.getElementById('sb-profile').value.trim() || 'MELKYZ-01'
-        };
+        const cfg = { url: document.getElementById('sb-url').value.trim().replace(/\/$/, ''), key: document.getElementById('sb-key').value.trim(), profileCode: document.getElementById('sb-profile').value.trim() || 'MELKYZ-01' };
         localStorage.setItem(SB_CFG_KEY, JSON.stringify(cfg));
-        if (initSupabase()) {
-            showToast('Připojení uloženo, kontroluji profil...');
-            await syncFromSupabase();
-        }
+        if (initSupabase()) { showToast('Připojení uloženo, kontroluji profil...'); await syncFromSupabase(); }
     }
-
     async function syncFromSupabase() {
         if (!supabaseClient) return;
         const cfg = getSupabaseConfig();
         setSyncStatus('Načítám ze Supabase...');
         try {
-            const { data, error } = await supabaseClient
-                .from('profiles')
-                .select('*')
-                .eq('profile_code', cfg.profileCode)
-                .maybeSingle();
-
+            const { data, error } = await supabaseClient.from('profiles').select('*').eq('profile_code', cfg.profileCode).maybeSingle();
             if (error) throw error;
-
             if (data) {
                 dbProfileId = data.id;
                 if (data.game_state && Object.keys(data.game_state).length > 0) {
                     const base = defaultState();
-                    state = {
-                        ...base,
-                        ...data.game_state,
-                        name: data.nickname || data.game_state.name || base.name,
-                        level: data.level ?? data.game_state.level ?? 1,
-                        xp: data.xp ?? data.game_state.xp ?? 0,
-                        gold: data.gold ?? data.game_state.gold ?? 50,
-                        streak: data.streak ?? data.game_state.streak ?? 1
-                    };
+                    state = { ...base, ...data.game_state, name: data.nickname || data.game_state.name || base.name, level: data.level ?? data.game_state.level ?? 1, xp: data.xp ?? data.game_state.xp ?? 0, gold: data.gold ?? data.game_state.gold ?? 50, streak: data.streak ?? data.game_state.streak ?? 1 };
                     checkNewDay();
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                     renderAll();
                 }
                 setSyncStatus('Synchronizováno (' + new Date().toLocaleTimeString('cs-CZ') + ')');
                 showToast('Data načtena ze Supabase');
-            } else {
-                setSyncStatus('Profil ' + cfg.profileCode + ' zatím v DB není – klikni na Nahrát lokální data');
-            }
-        } catch (err) {
-            console.error(err);
-            setSyncStatus('Chyba čtení: ' + (err.message || 'zkontroluj URL/klíč/RLS'), true);
-        }
+            } else { setSyncStatus('Profil ' + cfg.profileCode + ' zatím v DB není – klikni na Nahrát lokální data'); }
+        } catch (err) { console.error(err); setSyncStatus('Chyba čtení: ' + (err.message || 'zkontroluj URL/klíč/RLS'), true); }
     }
-
     async function pushProfileToSupabase(logEntry = null) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         if (!supabaseClient) return;
-
         const cfg = getSupabaseConfig();
         try {
-            const payload = {
-                profile_code: cfg.profileCode,
-                nickname: state.name,
-                level: state.level,
-                xp: state.xp,
-                gold: state.gold,
-                streak: state.streak,
-                game_state: state
-            };
-
-            const { data, error } = await supabaseClient
-                .from('profiles')
-                .upsert(payload, { onConflict: 'profile_code' })
-                .select('id')
-                .single();
-
+            const payload = { profile_code: cfg.profileCode, nickname: state.name, level: state.level, xp: state.xp, gold: state.gold, streak: state.streak, game_state: state };
+            const { data, error } = await supabaseClient.from('profiles').upsert(payload, { onConflict: 'profile_code' }).select('id').single();
             if (error) throw error;
             if (data && data.id) dbProfileId = data.id;
-
             if (logEntry && dbProfileId) {
-                const { error: logErr } = await supabaseClient
-                    .from('workout_logs')
-                    .insert({
-                        profile_id: dbProfileId,
-                        activity_type: logEntry.activity_type,
-                        muscle_group: logEntry.muscle_group || null,
-                        exercise_name: logEntry.exercise_name,
-                        reps_or_seconds: logEntry.reps_or_seconds || 0,
-                        xp_earned: logEntry.xp_earned || 0,
-                        gold_earned: logEntry.gold_earned || 0,
-                        damage_dealt: logEntry.damage_dealt || 0
-                    });
+                const { error: logErr } = await supabaseClient.from('workout_logs').insert({ profile_id: dbProfileId, activity_type: logEntry.activity_type, muscle_group: logEntry.muscle_group || null, exercise_name: logEntry.exercise_name, reps_or_seconds: logEntry.reps_or_seconds || 0, xp_earned: logEntry.xp_earned || 0, gold_earned: logEntry.gold_earned || 0, damage_dealt: logEntry.damage_dealt || 0 });
                 if (logErr) throw logErr;
             }
-
             setSyncStatus('Uloženo v cloudu (' + new Date().toLocaleTimeString('cs-CZ') + ')');
-        } catch (err) {
-            console.error(err);
-            setSyncStatus('Offline / chyba zápisu: ' + (err.message || 'chyba'), true);
-        }
+        } catch (err) { console.error(err); setSyncStatus('Offline / chyba zápisu: ' + (err.message || 'chyba'), true); }
     }
-
     async function uploadLocalToSupabase() {
-        if (!supabaseClient) {
-            showToast('Nejdřív ulož Project URL a klíč!');
-            return;
-        }
+        if (!supabaseClient) { showToast('Nejdřív ulož Project URL a klíč!'); return; }
         setSyncStatus('Nahrávám lokální postup...');
-        await pushProfileToSupabase({
-            activity_type: 'milestone',
-            muscle_group: null,
-            exercise_name: 'Import lokálního postupu do Supabase',
-            reps_or_seconds: 0,
-            xp_earned: 0,
-            gold_earned: 0,
-            damage_dealt: 0
-        });
+        await pushProfileToSupabase({ activity_type: 'milestone', muscle_group: null, exercise_name: 'Import lokálního postupu do Supabase', reps_or_seconds: 0, xp_earned: 0, gold_earned: 0, damage_dealt: 0 });
         showToast('Lokální data nahrána do Supabase!');
     }
-
-    // --- GAME LOGIC ---
     function getXpMultiplier(muscle = null) {
         let mult = 1.0;
-        if (state.elixirDate === TODAY) mult += 0.25;
+        if (state.elixirActiveDate === TODAY) mult += 0.25;
         state.ownedItems.forEach(id => {
             const item = SHOP_ITEMS.find(i => i.id === id);
             if (!item) return;
-            if (item.id === 'mat') {
-                if (muscle === 'core' || muscle === 'mobility') mult += item.xpBonus;
-            } else {
-                mult += item.xpBonus;
-            }
+            if (item.id === 'mat') { if (muscle === 'core' || muscle === 'mobility') mult += item.xpBonus; }
+            else { mult += item.xpBonus; }
         });
         return mult;
     }
-
     function getDamageMultiplier() {
         let mult = 1.0 + (state.stats.str * 0.03);
-        state.ownedItems.forEach(id => {
-            const item = SHOP_ITEMS.find(i => i.id === id);
-            if (item) mult += item.dmgBonus;
-        });
+        state.ownedItems.forEach(id => { const item = SHOP_ITEMS.find(i => i.id === id); if (item) mult += item.dmgBonus; });
         return mult;
     }
-
-    function xpForNextLevel(lvl) {
-        return lvl * 100;
-    }
-
+    function xpForNextLevel(lvl) { return lvl * 100; }
     function addRewards(rawXp, rawGold, muscle = null, statKey = null, logEntry = null) {
         const mult = getXpMultiplier(muscle);
         const finalXp = Math.round(rawXp * mult);
         const finalGold = Math.round(rawGold);
-
         state.xp += finalXp;
         state.gold += finalGold;
-
         while (state.xp >= xpForNextLevel(state.level)) {
             state.xp -= xpForNextLevel(state.level);
             state.level += 1;
-            state.stats.str += 1;
-            state.stats.end += 1;
-            state.stats.agi += 1;
-            state.stats.mob += 1;
+            state.stats.str += 1; state.stats.end += 1; state.stats.agi += 1; state.stats.mob += 1;
             showToast(`🎉 LEVEL UP! Jsi úroveň ${state.level}!`);
         }
-
         if (muscle && state.muscles[muscle]) {
             const m = state.muscles[muscle];
             m.xp += finalXp;
-            while (m.xp >= m.level * 60) {
-                m.xp -= m.level * 60;
-                m.level += 1;
-            }
+            while (m.xp >= m.level * 60) { m.xp -= m.level * 60; m.level += 1; }
         }
-
-        if (statKey && state.stats[statKey] !== undefined) {
-            state.stats[statKey] += 1;
-        }
-
-        if (logEntry) {
-            logEntry.xp_earned = finalXp;
-            logEntry.gold_earned = finalGold;
-        }
-
+        if (statKey && state.stats[statKey] !== undefined) state.stats[statKey] += 1;
+        if (logEntry) { logEntry.xp_earned = finalXp; logEntry.gold_earned = finalGold; }
         renderAll();
         pushProfileToSupabase(logEntry);
         return { finalXp, finalGold };
     }
-
     function activateElixir() {
-        if (state.elixirDate === TODAY) {
-            showToast('Elixír výživy už dnes působí!');
+        if (state.elixirScheduledFor === TODAY || state.elixirActiveDate === TOMORROW) {
+            showToast('Elixír výživy už máš připravený na zítra!');
             return;
         }
-        state.elixirDate = TODAY;
+        state.elixirScheduledFor = TODAY;
+        state.elixirActiveDate = TOMORROW;
         state.dailyQuests.elixirDone = true;
         const res = addRewards(20, 10, null, null, {
             activity_type: 'nutrition_elixir',
-            exercise_name: 'Elixír výživy (Kalorické tabulky)',
+            exercise_name: `Elixír výživy (splněno dnes -> buff platí ${TOMORROW})`,
             reps_or_seconds: 1
         });
-        showToast(`🧪 Elixír aktivován! +${res.finalXp} XP, +${res.finalGold} 🪙`);
+        showToast(`🧪 Splněno! Buff +25 % XP bude aktivní celý zítřejší den (+${res.finalXp} XP, +${res.finalGold} 🪙)`);
     }
-
     function completeExercise(exId) {
         const ex = EXERCISES.find(e => e.id === exId);
         if (!ex) return;
-
         const target = Math.max(5, Math.round((state.calibration[ex.calKey] || 15) * ex.ratio));
         state.dailyQuests.setsDone += 1;
         if (ex.muscle === 'mobility') state.dailyQuests.mobilityDone = true;
-
-        // Drobný pasivní zásah bossovi i při běžném tréninku
         const passiveDmg = Math.round(15 * getDamageMultiplier());
         damageBossInternal(passiveDmg, false);
-
-        const res = addRewards(ex.baseXp, ex.baseGold, ex.muscle, ex.stat, {
-            activity_type: 'exercise',
-            muscle_group: ex.muscle,
-            exercise_name: ex.name,
-            reps_or_seconds: target,
-            damage_dealt: passiveDmg
-        });
-
+        const res = addRewards(ex.baseXp, ex.baseGold, ex.muscle, ex.stat, { activity_type: 'exercise', muscle_group: ex.muscle, exercise_name: ex.name, reps_or_seconds: target, damage_dealt: passiveDmg });
         showToast(`✅ ${ex.name}: +${res.finalXp} XP, +${res.finalGold} 🪙 (-${passiveDmg} HP bossovi)`);
     }
-
-    // --- BOSS & TIMER ---
-    let timerSeconds = 45;
-    let timerInterval = null;
-
+    let timerSeconds = 45, timerInterval = null;
     function toggleBossTimer() {
         const btn = document.getElementById('btn-timer-toggle');
-        if (timerInterval) {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            btn.textContent = '▶️ Pokračovat';
-        } else {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; btn.textContent = '▶️ Pokračovat'; }
+        else {
             btn.textContent = '⏸️ Pauza';
             timerInterval = setInterval(() => {
-                if (timerSeconds > 0) {
-                    timerSeconds -= 1;
-                    updateTimerDisplay();
-                } else {
-                    clearInterval(timerInterval);
-                    timerInterval = null;
-                    btn.textContent = '✅ Hotovo!';
-                    showToast('⏱️ Čas vypršel! Klikni na Útok výdrží!');
-                }
+                if (timerSeconds > 0) { timerSeconds -= 1; updateTimerDisplay(); }
+                else { clearInterval(timerInterval); timerInterval = null; btn.textContent = '✅ Hotovo!'; showToast('⏱️ Čas vypršel! Klikni na Útok výdrží!'); }
             }, 1000);
         }
     }
-
-    function resetBossTimer() {
-        clearInterval(timerInterval);
-        timerInterval = null;
-        timerSeconds = 45;
-        document.getElementById('btn-timer-toggle').textContent = '▶️ Start časovače';
-        updateTimerDisplay();
-    }
-
+    function resetBossTimer() { clearInterval(timerInterval); timerInterval = null; timerSeconds = 45; document.getElementById('btn-timer-toggle').textContent = '▶️ Start časovače'; updateTimerDisplay(); }
     function updateTimerDisplay() {
         const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
         const secs = String(timerSeconds % 60).padStart(2, '0');
         document.getElementById('boss-timer').textContent = `${mins}:${secs}`;
     }
-
     function damageBossInternal(dmg, saveImmediately = true) {
         const boss = BOSSES[state.bossIndex % BOSSES.length];
         state.bossHp = Math.max(0, state.bossHp - dmg);
         if (state.bossHp === 0) {
             state.gold += boss.rewardGold;
-            if (!state.trophies.includes(boss.trophy)) {
-                state.trophies.push(boss.trophy);
-            }
+            if (!state.trophies.includes(boss.trophy)) state.trophies.push(boss.trophy);
             state.bossIndex += 1;
             const nextBoss = BOSSES[state.bossIndex % BOSSES.length];
             const scale = 1 + Math.floor(state.bossIndex / BOSSES.length) * 0.5;
             state.bossHp = Math.round(nextBoss.maxHp * scale);
             showToast(`🏆 BOSS PORAŽEN! +${boss.rewardGold} 🪙 a trofej!`);
         }
-        if (saveImmediately) {
-            renderAll();
-            pushProfileToSupabase();
-        }
+        if (saveImmediately) { renderAll(); pushProfileToSupabase(); }
     }
-
     function attackBoss(type) {
         const elapsed = Math.max(15, 45 - timerSeconds);
         const baseDmg = type === 'timer' ? Math.round(elapsed * 2.2) : 65;
         const totalDmg = Math.round(baseDmg * getDamageMultiplier());
-
         damageBossInternal(totalDmg, false);
-        const res = addRewards(30, 10, type === 'timer' ? 'core' : 'chest', 'str', {
-            activity_type: 'boss_attack',
-            muscle_group: type === 'timer' ? 'core' : 'chest',
-            exercise_name: type === 'timer' ? 'Boss výdrž (Plank)' : 'Boss výbušná série',
-            reps_or_seconds: type === 'timer' ? elapsed : 15,
-            damage_dealt: totalDmg
-        });
-
+        const res = addRewards(30, 10, type === 'timer' ? 'core' : 'chest', 'str', { activity_type: 'boss_attack', muscle_group: type === 'timer' ? 'core' : 'chest', exercise_name: type === 'timer' ? 'Boss výdrž (Plank)' : 'Boss výbušná série', reps_or_seconds: type === 'timer' ? elapsed : 15, damage_dealt: totalDmg });
         if (type === 'timer') resetBossTimer();
         showToast(`⚔️ Zásah za ${totalDmg} HP! (+${res.finalXp} XP)`);
     }
-
     function buyItem(itemId) {
         const item = SHOP_ITEMS.find(i => i.id === itemId);
         if (!item || state.ownedItems.includes(itemId)) return;
-        if (state.gold < item.cost) {
-            showToast('Nemáš dostatek zlaťáků!');
-            return;
-        }
+        if (state.gold < item.cost) { showToast('Nemáš dostatek zlaťáků!'); return; }
         state.gold -= item.cost;
         state.ownedItems.push(itemId);
         renderAll();
-        pushProfileToSupabase({
-            activity_type: 'milestone',
-            exercise_name: `Nákup v kovárně: ${item.name}`,
-            reps_or_seconds: 1
-        });
+        pushProfileToSupabase({ activity_type: 'milestone', exercise_name: `Nákup v kovárně: ${item.name}`, reps_or_seconds: 1 });
         showToast(`⚒️ Zakoupeno: ${item.name}`);
     }
-
     function saveCalibration() {
         state.name = document.getElementById('cal-name').value.trim() || 'Hrdina';
         state.calibration = {
@@ -1186,7 +495,6 @@
         pushProfileToSupabase();
         showToast('🎯 Kalibrace uložena!');
     }
-
     function resetGame() {
         if (!confirm('Opravdu chceš resetovat lokální herní postup?')) return;
         state = defaultState();
@@ -1194,149 +502,92 @@
         renderAll();
         showToast('Lokální postup byl resetován.');
     }
-
-    // --- RENDERING ---
     function switchTab(tabId, btn) {
         document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         document.getElementById('tab-' + tabId).classList.add('active');
         btn.classList.add('active');
     }
-
     function renderAll() {
-        // Header
         document.getElementById('hdr-level').textContent = state.level;
         document.getElementById('hdr-name').textContent = state.name;
         document.getElementById('hdr-streak').textContent = state.streak;
         document.getElementById('hdr-gold').textContent = state.gold;
-
         const nextXp = xpForNextLevel(state.level);
         const pct = Math.min(100, Math.round((state.xp / nextXp) * 100));
         document.getElementById('hdr-xp-bar').style.width = pct + '%';
         document.getElementById('hdr-xp-text').textContent = `${state.xp} / ${nextXp} XP`;
-
         const bonusPct = Math.round((getXpMultiplier() - 1) * 100);
         document.getElementById('hdr-buff-text').textContent = `Bonus XP: +${bonusPct} %`;
 
-        // Elixir
-        const elixirActive = state.elixirDate === TODAY;
-        document.getElementById('elixir-status').textContent = elixirActive ? 'Aktivní (+25 % XP)' : 'Neaktivní';
-        document.getElementById('elixir-status').style.color = elixirActive ? 'var(--success)' : 'var(--accent)';
+        const buffActiveToday = state.elixirActiveDate === TODAY;
+        const scheduledForTomorrow = state.elixirActiveDate === TOMORROW || state.elixirScheduledFor === TODAY;
+        const elixirStatusEl = document.getElementById('elixir-status');
+        if (buffActiveToday) {
+            elixirStatusEl.textContent = 'Aktivní dnes (+25 % XP)';
+            elixirStatusEl.style.color = 'var(--success)';
+        } else if (scheduledForTomorrow) {
+            elixirStatusEl.textContent = 'Připraveno na zítra';
+            elixirStatusEl.style.color = 'var(--warning)';
+        } else {
+            elixirStatusEl.textContent = 'Neaktivní';
+            elixirStatusEl.style.color = 'var(--accent)';
+        }
         const btnElixir = document.getElementById('btn-elixir');
-        btnElixir.disabled = elixirActive;
-        btnElixir.textContent = elixirActive ? '✅ Elixír výživy dnes aktivován' : 'Vypít Elixír výživy (+25 % XP dnes)';
+        btnElixir.disabled = scheduledForTomorrow;
+        btnElixir.textContent = scheduledForTomorrow
+            ? '✅ Splněno – buff +25 % XP platí zítra'
+            : 'Potvrdit splnění cíle (buff +25 % XP zítra)';
 
-        // Quests
-        const q1 = state.dailyQuests.setsDone >= 3;
-        const q2 = state.dailyQuests.mobilityDone;
-        const q3 = state.dailyQuests.elixirDone;
+        const q1 = state.dailyQuests.setsDone >= 3, q2 = state.dailyQuests.mobilityDone, q3 = state.dailyQuests.elixirDone;
         const doneCount = [q1, q2, q3].filter(Boolean).length;
         document.getElementById('quest-progress').textContent = `${doneCount}/3`;
-
         document.getElementById('daily-quests-list').innerHTML = `
-            <div class="quest-item ${q1 ? 'quest-done' : ''}">
-                <span>${q1 ? '✅' : '⬜'} Odcvič alespoň 3 série (${Math.min(3, state.dailyQuests.setsDone)}/3)</span>
-                <span class="tag">+XP</span>
-            </div>
-            <div class="quest-item ${q2 ? 'quest-done' : ''}">
-                <span>${q2 ? '✅' : '⬜'} Zařaď 1× mobilitu / protažení</span>
-                <span class="tag">+MOB</span>
-            </div>
-            <div class="quest-item ${q3 ? 'quest-done' : ''}">
-                <span>${q3 ? '✅' : '⬜'} Aktivuj Elixír výživy</span>
-                <span class="tag">+25%</span>
-            </div>
+            <div class="quest-item ${q1 ? 'quest-done' : ''}"><span>${q1 ? '✅' : '⬜'} Odcvič alespoň 3 série (${Math.min(3, state.dailyQuests.setsDone)}/3)</span><span class="tag">+XP</span></div>
+            <div class="quest-item ${q2 ? 'quest-done' : ''}"><span>${q2 ? '✅' : '⬜'} Zařaď 1× mobilitu / protažení</span><span class="tag">+MOB</span></div>
+            <div class="quest-item ${q3 ? 'quest-done' : ''}"><span>${q3 ? '✅' : '⬜'} Potvrď Elixír výživy</span><span class="tag">+25% zítra</span></div>
         `;
-
         renderExercises();
-
-        // Boss
         const boss = BOSSES[state.bossIndex % BOSSES.length];
         const scale = 1 + Math.floor(state.bossIndex / BOSSES.length) * 0.5;
         const maxHp = Math.round(boss.maxHp * scale);
         document.getElementById('boss-name').textContent = `👹 ${boss.name} (Cyklus ${Math.floor(state.bossIndex / BOSSES.length) + 1})`;
         document.getElementById('boss-hp-text').textContent = `${state.bossHp} / ${maxHp} HP`;
         document.getElementById('boss-hp-fill').style.width = Math.min(100, Math.round((state.bossHp / maxHp) * 100)) + '%';
-
-        const trophiesEl = document.getElementById('trophies-list');
-        trophiesEl.innerHTML = state.trophies.length
-            ? state.trophies.map(t => `<div style="padding:4px 0; color: var(--gold); font-weight:600;">${t}</div>`).join('')
-            : 'Zatím jsi neporazil žádného bosse.';
-
-        // Shop
+        document.getElementById('trophies-list').innerHTML = state.trophies.length ? state.trophies.map(t => `<div style="padding:4px 0; color: var(--gold); font-weight:600;">${t}</div>`).join('') : 'Zatím jsi neporazil žádného bosse.';
         document.getElementById('shop-list').innerHTML = SHOP_ITEMS.map(item => {
             const owned = state.ownedItems.includes(item.id);
-            return `
-                <div class="exercise-item">
-                    <div class="exercise-info">
-                        <h4>${item.name}</h4>
-                        <div class="subtext">${item.desc}</div>
-                    </div>
-                    <button class="btn btn-sm ${owned ? 'btn-secondary' : 'btn-warning'}" ${owned ? 'disabled' : ''} onclick="buyItem('${item.id}')">
-                        ${owned ? 'Vlastněno' : `🪙 ${item.cost}`}
-                    </button>
-                </div>
-            `;
+            return `<div class="exercise-item"><div class="exercise-info"><h4>${item.name}</h4><div class="subtext">${item.desc}</div></div><button class="btn btn-sm ${owned ? 'btn-secondary' : 'btn-warning'}" ${owned ? 'disabled' : ''} onclick="buyItem('${item.id}')">${owned ? 'Vlastněno' : `🪙 ${item.cost}`}</button></div>`;
         }).join('');
-
-        // Hero Stats
         document.getElementById('hero-stats-grid').innerHTML = `
             <div class="stat-box"><div class="stat-label"><span>💪 Síla (STR)</span><span>+poškození</span></div><div class="stat-val">${state.stats.str}</div></div>
             <div class="stat-box"><div class="stat-label"><span>🫀 Výdrž (END)</span><span>+kondice</span></div><div class="stat-val">${state.stats.end}</div></div>
             <div class="stat-box"><div class="stat-label"><span>⚡ Obratnost (AGI)</span><span>+dynamika</span></div><div class="stat-val">${state.stats.agi}</div></div>
             <div class="stat-box"><div class="stat-label"><span>🧘 Mobilita (MOB)</span><span>+rozsah</span></div><div class="stat-val">${state.stats.mob}</div></div>
         `;
-
-        // Muscle levels
         document.getElementById('muscle-levels-list').innerHTML = Object.keys(MUSCLE_NAMES).map(k => {
             const m = state.muscles[k] || { level: 1, xp: 0 };
             const req = m.level * 60;
             const mpct = Math.min(100, Math.round((m.xp / req) * 100));
-            return `
-                <div class="muscle-row">
-                    <div class="muscle-top">
-                        <span>${MUSCLE_NAMES[k]}</span>
-                        <span>Lv. ${m.level} (${m.xp}/${req} XP)</span>
-                    </div>
-                    <div class="mini-bar"><div class="mini-fill" style="width:${mpct}%"></div></div>
-                </div>
-            `;
+            return `<div class="muscle-row"><div class="muscle-top"><span>${MUSCLE_NAMES[k]}</span><span>Lv. ${m.level} (${m.xp}/${req} XP)</span></div><div class="mini-bar"><div class="mini-fill" style="width:${mpct}%"></div></div></div>`;
         }).join('');
-
-        // Calibration inputs
         document.getElementById('cal-name').value = state.name;
         document.getElementById('cal-pushups').value = state.calibration.pushups;
         document.getElementById('cal-squats').value = state.calibration.squats;
         document.getElementById('cal-plank').value = state.calibration.plank;
         document.getElementById('cal-lunges').value = state.calibration.lunges;
     }
-
     function renderExercises() {
         const filter = document.getElementById('muscle-filter').value;
         const list = filter === 'all' ? EXERCISES : EXERCISES.filter(e => e.muscle === filter);
         document.getElementById('exercises-list').innerHTML = list.map(ex => {
             const target = Math.max(5, Math.round((state.calibration[ex.calKey] || 15) * ex.ratio));
-            return `
-                <div class="exercise-item">
-                    <div class="exercise-info">
-                        <h4>${ex.name}</h4>
-                        <div>
-                            <span class="tag">${MUSCLE_NAMES[ex.muscle]}</span>
-                            <span class="subtext">Cíl: <strong>${target} ${ex.unit}</strong> • +${ex.baseXp} XP</span>
-                        </div>
-                    </div>
-                    <button class="btn btn-sm" onclick="completeExercise('${ex.id}')">Splnit</button>
-                </div>
-            `;
+            return `<div class="exercise-item"><div class="exercise-info"><h4>${ex.name}</h4><div><span class="tag">${MUSCLE_NAMES[ex.muscle]}</span><span class="subtext">Cíl: <strong>${target} ${ex.unit}</strong> • +${ex.baseXp} XP</span></div></div><button class="btn btn-sm" onclick="completeExercise('${ex.id}')">Splnit</button></div>`;
         }).join('');
     }
-
-    // Init
     checkNewDay();
     renderAll();
-    if (initSupabase()) {
-        syncFromSupabase();
-    }
+    if (initSupabase()) syncFromSupabase();
 </script>
 </body>
 </html>
