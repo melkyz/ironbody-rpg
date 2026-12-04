@@ -1,1540 +1,1342 @@
 <!DOCTYPE html>
-<html lang="cs" class="dark">
+<html lang="cs">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>IronBody RPG - Cvičení s vlastní vahou</title>
-
-  <link rel="manifest" id="pwa-manifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-            rpg: ['Cinzel', 'serif'],
-          },
-          colors: {
-            obsidian: '#090d16',
-          },
-          animation: {
-            'shake': 'shake 0.42s cubic-bezier(.36,.07,.19,.97) both',
-            'pulse-glow': 'pulseGlow 2.2s infinite',
-          },
-          keyframes: {
-            shake: {
-              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
-              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
-              '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
-              '40%, 60%': { transform: 'translate3d(6px, 0, 0)' }
-            },
-            pulseGlow: {
-              '0%, 100%': { boxShadow: '0 0 12px rgba(245, 158, 11, 0.25)' },
-              '50%': { boxShadow: '0 0 22px rgba(245, 158, 11, 0.55)' }
-            }
-          }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>IronBody RPG</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #273549;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.25);
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --purple: #a855f7;
+            --gold: #eab308;
+            --border: #334155;
+            --radius: 14px;
         }
-      }
-    };
-  </script>
 
-  <style>
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: #090d16;
-      color: #f3f4f6;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      min-height: 100%;
-    }
-    .rpg-border {
-      border: 1px solid rgba(245, 158, 11, 0.28);
-      background: linear-gradient(145deg, rgba(17, 24, 39, 0.96), rgba(9, 13, 22, 0.98));
-    }
-    .rpg-card {
-      border: 1px solid rgba(75, 85, 99, 0.4);
-      background: rgba(17, 24, 39, 0.92);
-    }
-    .safe-bottom {
-      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-  </style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding-bottom: 84px;
+            line-height: 1.45;
+        }
+
+        /* Header */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 16px;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .hero-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .level-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1rem;
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .hero-info h1 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .hero-info span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .currencies {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .pill {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .xp-bar-wrap {
+            width: 100%;
+            height: 8px;
+            background: #090d16;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--purple));
+            width: 0%;
+            transition: width 0.35s ease;
+        }
+
+        .xp-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Layout & Cards */
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 14px;
+        }
+
+        .tab-section {
+            display: none;
+        }
+
+        .tab-section.active {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .subtext {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* Buttons & Inputs */
+        .btn {
+            background: var(--accent);
+            color: #090d16;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: var(--text-main);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: #052e16;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: #1c1917;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            border-radius: 8px;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 9px 11px;
+            border-radius: 9px;
+            font-size: 0.9rem;
+            margin-top: 4px;
+            margin-bottom: 10px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* Grids */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat-val {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        /* Muscle bars */
+        .muscle-row {
+            margin-bottom: 10px;
+        }
+
+        .muscle-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.83rem;
+            margin-bottom: 4px;
+        }
+
+        .mini-bar {
+            height: 6px;
+            background: #0f172a;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .mini-fill {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+
+        /* Exercise items */
+        .exercise-item {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .exercise-info h4 {
+            font-size: 0.94rem;
+            margin-bottom: 2px;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: #1e293b;
+            color: var(--accent);
+            border: 1px solid var(--border);
+            margin-right: 4px;
+        }
+
+        /* Boss */
+        .boss-card {
+            border-color: rgba(239, 68, 68, 0.45);
+            background: linear-gradient(180deg, #261622 0%, #1e293b 100%);
+        }
+
+        .boss-hp-bar {
+            height: 14px;
+            background: #090d16;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            margin: 8px 0;
+        }
+
+        .boss-hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #dc2626, #f97316);
+            transition: width 0.3s ease;
+        }
+
+        .timer-box {
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+            padding: 8px;
+            background: #0f172a;
+            border-radius: 10px;
+            margin: 8px 0;
+            border: 1px solid var(--border);
+        }
+
+        /* Quest & Shop */
+        .quest-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #0f172a;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+        }
+
+        .quest-done {
+            opacity: 0.6;
+            border-color: rgba(34, 197, 94, 0.4);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            padding: 6px 4px;
+            z-index: 50;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 4px;
+            cursor: pointer;
+        }
+
+        .nav-btn.active {
+            color: var(--accent);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+        }
+
+       /* Toast */
+        .toast {
+            position: fixed;
+            top: 76px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-16px);
+            background: #0f172a;
+            color: var(--text-main);
+            border: 1px solid var(--accent);
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            z-index: 100;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .sync-badge {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+    </style>
 </head>
-<body class="bg-[#090d16] text-gray-100 flex flex-col min-h-screen antialiased selection:bg-amber-500/30 selection:text-amber-200">
+<body>
 
-  <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-[#090d16]/95 backdrop-blur-md border-b border-gray-800/90 px-3.5 py-2.5">
-    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="relative shrink-0">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-rose-600 p-0.5 shadow-lg shadow-amber-500/20">
-            <div class="w-full h-full bg-gray-900 rounded-[14px] flex items-center justify-center text-xl">
-              ⚔️
+<div id="toast" class="toast"></div>
+
+<header class="app-header">
+    <div class="header-top">
+        <div class="hero-badge">
+            <div class="level-circle" id="hdr-level">1</div>
+            <div class="hero-info">
+                <h1 id="hdr-name">Hrdina</h1>
+                <span id="hdr-title">Začátečník kalisteniky</span>
             </div>
-          </div>
-          <span id="hdr-level" class="absolute -bottom-1.5 -right-1.5 bg-amber-500 text-gray-950 text-[11px] font-extrabold px-1.5 py-0.5 rounded-lg border border-gray-950 shadow">
-            Lv. 1
-          </span>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <h1 class="font-rpg font-bold text-sm tracking-wide text-amber-400 truncate">IRONBODY RPG</h1>
-            <span id="hdr-title" class="text-[10px] px-2 py-0.5 rounded-full bg-gray-800 text-gray-200 font-semibold truncate">Učedník kalisteniky</span>
-          </div>
-          <div class="flex items-center gap-2 mt-1">
-            <div class="w-24 sm:w-32 h-2 bg-gray-800 rounded-full overflow-hidden shrink-0">
-              <div id="hdr-xp-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-300" style="width: 0%"></div>
+        <div class="currencies">
+            <div class="pill" title="Denní série">🔥 <span id="hdr-streak">1</span>d</div>
+            <div class="pill" title="Zlaťáky">🪙 <span id="hdr-gold">50</span></div>
+        </div>
+    </div>
+    <div class="xp-bar-wrap">
+        <div class="xp-bar-fill" id="hdr-xp-bar"></div>
+    </div>
+    <div class="xp-meta">
+        <span id="hdr-xp-text">0 / 100 XP</span>
+        <span id="hdr-buff-text">Výživa: +0% XP</span>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- TAB 1: TRÉNINK -->
+    <section id="tab-train" class="tab-section active">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🧪 Elixír výživy (Kalorické tabulky)</div>
+                <span class="tag" id="elixir-status">Neaktivní</span>
             </div>
-            <span id="hdr-xp-text" class="text-[11px] text-gray-300 font-medium whitespace-nowrap">0 / 100 XP</span>
-          </div>
+            <p class="subtext" style="margin-bottom: 10px;">
+                Držíš dnes kalorický deficit a bílkoviny? Aktivuj elixír pro <strong>+25 % XP</strong> na všechny dnešní cviky.
+            </p>
+            <button class="btn btn-success btn-block" id="btn-elixir" onclick="activateElixir()">
+                Vypít Elixír výživy (+25 % XP dnes)
+            </button>
         </div>
-      </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <div class="flex items-center gap-1 bg-gray-900 border border-amber-500/35 px-2.5 py-1.5 rounded-xl" title="Zlaťáky">
-          <span class="text-sm">🪙</span>
-          <span id="hdr-gold" class="text-xs font-extrabold text-amber-400">50</span>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">⚔️ Denní questy</div>
+                <span class="subtext" id="quest-progress">0/3</span>
+            </div>
+            <div id="daily-quests-list"></div>
         </div>
-        <div class="flex items-center gap-1 bg-gray-900 border border-rose-500/35 px-2.5 py-1.5 rounded-xl" title="Denní série">
-          <span class="text-sm">🔥</span>
-          <span id="hdr-streak" class="text-xs font-extrabold text-rose-400">1d</span>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🏋️ Rychlý trénink (Série)</div>
+                <select id="muscle-filter" style="width: auto; margin: 0; padding: 5px 8px; font-size: 0.8rem;" onchange="renderExercises()">
+                    <option value="all">Všechny partie</option>
+                    <option value="chest">Hrudník & Triceps</option>
+                    <option value="back">Záda & Biceps</option>
+                    <option value="legs">Nohy</option>
+                    <option value="core">Střed těla (Core)</option>
+                    <option value="cardio">Kondice</option>
+                    <option value="mobility">Mobilita & Flexibilita</option>
+                </select>
+            </div>
+            <p class="subtext" style="margin-bottom: 10px;">
+                Doporučené počty se automaticky přizpůsobují tvé kalibraci v záložce Hrdina.
+            </p>
+            <div id="exercises-list"></div>
         </div>
-      </div>
-    </div>
-  </header>
+    </section>
 
-  <!-- MAIN SCROLL CONTAINER -->
-  <main id="main-content" class="flex-1 block w-full max-w-xl mx-auto px-3.5 pt-3.5 pb-28 overflow-y-auto space-y-4 min-h-[60vh]"></main>
+    <!-- TAB 2: BOSS -->
+    <section id="tab-boss" class="tab-section">
+        <div class="card boss-card">
+            <div class="card-header">
+                <div class="card-title" id="boss-name">👹 Železný Golem (Úroveň 1)</div>
+                <span class="tag" id="boss-hp-text">500 / 500 HP</span>
+            </div>
+            <div class="boss-hp-bar">
+                <div class="boss-hp-fill" id="boss-hp-fill" style="width: 100%;"></div>
+            </div>
+            <p class="subtext" id="boss-desc" style="margin-bottom: 10px;">
+                Poraz bosse sériemi cviků nebo výdrží na čas. Za vítězství získáš bonusové zlaťáky a trofej!
+            </p>
 
-  <!-- TOAST NOTIFICATIONS -->
-  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
+            <div class="timer-box" id="boss-timer">00:45</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                <button class="btn btn-secondary" id="btn-timer-toggle" onclick="toggleBossTimer()">▶️ Start časovače</button>
+                <button class="btn btn-secondary" onclick="resetBossTimer()">🔄 Reset (45s)</button>
+            </div>
 
-  <!-- MODAL -->
-  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div id="modal-box" class="w-full max-w-md rpg-border rounded-3xl p-5 shadow-2xl max-h-[88vh] overflow-y-auto"></div>
-  </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button class="btn btn-warning" onclick="attackBoss('timer')">⏱️ Útok výdrží (Plank)</button>
+                <button class="btn" onclick="attackBoss('burst')">💥 Výbušná série</button>
+            </div>
+        </div>
 
-  <!-- BOTTOM TAB BAR -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-gray-950/95 backdrop-blur-lg border-t border-gray-800/90 safe-bottom">
-    <div class="max-w-xl mx-auto grid grid-cols-4 gap-1 px-2 pt-1.5">
-      <button type="button" onclick="switchTab('hero')" id="nav-hero" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-amber-400 bg-amber-500/15">
-        <span class="text-xl leading-none mb-1">🛡️</span>
-        <span class="text-[11px] font-bold">Hrdina</span>
-      </button>
-      <button type="button" onclick="switchTab('train')" id="nav-train" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-gray-400 hover:text-gray-200">
-        <span class="text-xl leading-none mb-1">💪</span>
-        <span class="text-[11px] font-semibold">Questy &amp; Cviky</span>
-      </button>
-      <button type="button" onclick="switchTab('boss')" id="nav-boss" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-gray-400 hover:text-gray-200 relative">
-        <span class="text-xl leading-none mb-1">🐉</span>
-        <span class="text-[11px] font-semibold">Boss &amp; Dung</span>
-        <span id="boss-dot" class="absolute top-1.5 right-5 w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
-      </button>
-      <button type="button" onclick="switchTab('shop')" id="nav-shop" class="nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition-all text-gray-400 hover:text-gray-200">
-        <span class="text-xl leading-none mb-1">🎒</span>
-        <span class="text-[11px] font-semibold">Kovárna &amp; Síň</span>
-      </button>
-    </div>
-  </nav>
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🏆 Poražení bossové & Trofeje</div>
+            </div>
+            <div id="trophies-list" class="subtext">Zatím jsi neporazil žádného bosse.</div>
+        </div>
+    </section>
 
-  <script>
-    // PWA Manifest setup
-    (function initManifest() {
-      try {
-        const manifest = {
-          name: "IronBody RPG - Cvičení s vlastní vahou",
-          short_name: "IronBody RPG",
-          start_url: ".",
-          display: "standalone",
-          background_color: "#090d16",
-          theme_color: "#090d16",
-          description: "Gamifikované cvičení s vlastní vahou, 6 svalových partií, kalibrace, bossové a výbava.",
-          icons: [
-            {
-              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23090d16'/%3E%3Ctext x='50' y='67' font-size='56' text-anchor='middle'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E",
-              sizes: "192x192",
-              type: "image/svg+xml"
-            }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-        const link = document.getElementById("pwa-manifest");
-        if (link) link.setAttribute("href", URL.createObjectURL(blob));
-      } catch (e) {}
-    })();
+    <!-- TAB 3: KOVÁRNA -->
+    <section id="tab-shop" class="tab-section">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">⚒️ Kovárna & Výbava</div>
+                <span class="subtext">Trvalé bonusy za zlaťáky</span>
+            </div>
+            <div id="shop-list"></div>
+        </div>
+    </section>
 
-    const STORAGE_KEY = "ironbody_rpg_v3_state";
+    <!-- TAB 4: HRDINA & SUPABASE -->
+    <section id="tab-hero" class="tab-section">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">☁️ Supabase Cloud & Sync</div>
+                <button class="btn btn-sm btn-secondary" onclick="syncFromSupabase()">🔄 Načíst</button>
+            </div>
+            <div class="sync-badge" id="sync-status">Stav: Pouze lokální úložiště (localStorage)</div>
+            <p class="subtext" style="margin-bottom: 10px;">
+                Zadej Project URL a Publishable (anon) klíč ze Supabase pro ukládání do PostgreSQL.
+            </p>
+            <label for="sb-url">Project URL</label>
+            <input type="text" id="sb-url" placeholder="https://tvoje-id.supabase.co">
 
-    const MUSCLE_GROUPS = {
-      chest: { id: "chest", name: "Hrudník & Triceps", icon: "🦅", color: "from-rose-500 to-orange-500", textAccent: "text-rose-400", statDesc: "+Síla (Útok)" },
-      back: { id: "back", name: "Záda & Biceps", icon: "🐺", color: "from-indigo-500 to-blue-500", textAccent: "text-indigo-400", statDesc: "+Síla & +Obratnost" },
-      core: { id: "core", name: "Jádro (Core)", icon: "🛡️", color: "from-amber-500 to-yellow-500", textAccent: "text-amber-400", statDesc: "+Odolnost & +Výdrž" },
-      legs: { id: "legs", name: "Nohy & Hýždě", icon: "🦏", color: "from-emerald-500 to-teal-500", textAccent: "text-emerald-400", statDesc: "+Odolnost & +Síla" },
-      cardio: { id: "cardio", name: "Kondice & Dynamika", icon: "⚡", color: "from-cyan-500 to-sky-400", textAccent: "text-cyan-400", statDesc: "+Obratnost & +Výdrž" },
-      mobility: { id: "mobility", name: "Mobilita & Flexibilita", icon: "🧘", color: "from-purple-500 to-fuchsia-500", textAccent: "text-purple-400", statDesc: "+Obratnost & +Výdrž" }
+            <label for="sb-key">Publishable / Anon Key</label>
+            <input type="text" id="sb-key" placeholder="sb_publishable_...">
+
+            <label for="sb-profile">Kód profilu (profile_code)</label>
+            <input type="text" id="sb-profile" placeholder="MELKYZ-01">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button class="btn" onclick="saveSupabaseConfig()">💾 Uložit připojení</button>
+                <button class="btn btn-success" onclick="uploadLocalToSupabase()">⬆️ Nahrát lokální data</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📊 Atributy postavy</div>
+            </div>
+            <div class="stats-grid" id="hero-stats-grid"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">💪 Úroveň svalových partií</div>
+            </div>
+            <div id="muscle-levels-list"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">🎯 Kalibrace maxima (1 série)</div>
+            </div>
+            <p class="subtext" style="margin-bottom: 10px;">
+                Nastav své aktuální maximum na jednu sérii. Aplikace ti podle toho upraví doporučené počty opakování.
+            </p>
+            <label>Přezdívka hrdiny</label>
+            <input type="text" id="cal-name" value="Melkyz">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div>
+                    <label>Max kliků</label>
+                    <input type="number" id="cal-pushups" min="1" value="15">
+                </div>
+                <div>
+                    <label>Max dřepů</label>
+                    <input type="number" id="cal-squats" min="1" value="25">
+                </div>
+                <div>
+                    <label>Max plank (sekundy)</label>
+                    <input type="number" id="cal-plank" min="10" value="45">
+                </div>
+                <div>
+                    <label>Max výpadů (celkem)</label>
+                    <input type="number" id="cal-lunges" min="2" value="16">
+                </div>
+            </div>
+            <button class="btn btn-block" onclick="saveCalibration()">Uložit kalibraci</button>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">⚙️ Správa lokálních dat</div>
+            </div>
+            <button class="btn btn-danger btn-block" onclick="resetGame()">Resetovat lokální postup</button>
+        </div>
+    </section>
+
+</main>
+
+<nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('train', this)">
+        <span class="nav-icon">⚔️</span>
+        <span>Trénink</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('boss', this)">
+        <span class="nav-icon">👹</span>
+        <span>Boss</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('shop', this)">
+        <span class="nav-icon">⚒️</span>
+        <span>Kovárna</span>
+    </button>
+    <button class="nav-btn" onclick="switchTab('hero', this)">
+        <span class="nav-icon">🛡️</span>
+        <span>Hrdina</span>
+    </button>
+</nav>
+
+<script>
+    const STORAGE_KEY = 'ironbody_rpg_state_v1';
+    const SB_CFG_KEY = 'ironbody_supabase_cfg_v1';
+
+    // Volitelně můžeš vyplnit přímo sem, ať se nemusí zadávat v prohlížeči:
+    const DEFAULT_SUPABASE_CONFIG = {
+        url: '',
+        key: '',
+        profileCode: 'MELKYZ-01'
     };
 
-    const DAILY_MILESTONES = [
-      { days: 3, title: "Jiskra Disciplíny", rewardXp: 110, rewardGold: 75, trophy: "Pečeť 3denní Série" },
-      { days: 7, title: "Týden Železné Vůle", rewardXp: 240, rewardGold: 160, trophy: "Koruna Týdenního Bojovníka" },
-      { days: 14, title: "Nezlomný Rytmus", rewardXp: 480, rewardGold: 320, trophy: "Medailon 14denní Série" },
-      { days: 30, title: "Mistr Životního Stylu", rewardXp: 1000, rewardGold: 700, trophy: "Relikvie 30denní Legendy" }
-    ];
+    const TODAY = new Date().toISOString().slice(0, 10);
+
+    const MUSCLE_NAMES = {
+        chest: 'Hrudník & Triceps',
+        back: 'Záda & Biceps',
+        legs: 'Nohy',
+        core: 'Střed těla (Core)',
+        cardio: 'Kondice',
+        mobility: 'Mobilita & Flexibilita'
+    };
 
     const EXERCISES = [
-      { id: "pushups", name: "Klasické kliky", muscle: "chest", unit: "opakování", calKey: "maxPushups", scaleFactor: 0.65, minTarget: 5, xpPerUnit: 2.2, tip: "Zpevni střed těla, lokty drž cca 45° od trupu, hrudník až těsně nad zem." },
-      { id: "diamond_pushups", name: "Diamantové kliky", muscle: "chest", unit: "opakování", calKey: "maxPushups", scaleFactor: 0.4, minTarget: 3, xpPerUnit: 3.4, tip: "Dlaně u sebe pod hrudníkem, kontrolovaný pohyb dolů a silný dotlak tricepsů." },
-      { id: "pike_pushups", name: "Pike kliky (ramena)", muscle: "chest", unit: "opakování", calKey: "maxPushups", scaleFactor: 0.45, minTarget: 4, xpPerUnit: 3.0, tip: "Boky vzhůru do tvaru střechy, temeno hlavy směřuje mezi ruce." },
-      { id: "superman_pulls", name: "Superman přítahy v leže", muscle: "back", unit: "opakování", calKey: "maxPushups", scaleFactor: 0.85, minTarget: 8, xpPerUnit: 1.8, tip: "V leže na břiše zvedni hrudník a stahuj lokty k žebrům se zatnutím zad." },
-      { id: "reverse_snow_angels", name: "Obrácení andělé (záda)", muscle: "back", unit: "opakování", calKey: "maxPushups", scaleFactor: 0.8, minTarget: 8, xpPerUnit: 2.0, tip: "Pomalý oblouk pažemi od stehen nad hlavu bez položení na zem." },
-      { id: "towel_door_rows", name: "Izometrický přítah v předklonu", muscle: "back", unit: "sekund", calKey: "maxPlank", scaleFactor: 0.6, minTarget: 15, xpPerUnit: 0.8, tip: "V předklonu silně zatni zádové svaly a bicepsy ve stažené poloze." },
-      { id: "plank", name: "Prkno (Plank)", muscle: "core", unit: "sekund", calKey: "maxPlank", scaleFactor: 0.75, minTarget: 15, xpPerUnit: 0.65, tip: "Nepřehýbej se v bedrech, zatni hýždě i břicho a klidně dýchej." },
-      { id: "crunches", name: "Zkracovačky s výdrží", muscle: "core", unit: "opakování", calKey: "maxSquats", scaleFactor: 0.65, minTarget: 8, xpPerUnit: 1.7, tip: "Zvedej lopatky tahem břišních svalů a nahoře na 1 s zastav." },
-      { id: "leg_raises", name: "Zvedání nohou v leže", muscle: "core", unit: "opakování", calKey: "maxPushups", scaleFactor: 0.6, minTarget: 6, xpPerUnit: 2.2, tip: "Bedra drž přitisknutá k podložce, nohy spouštěj pomalu a pod kontrolou." },
-      { id: "squats", name: "Hluboké dřepy", muscle: "legs", unit: "opakování", calKey: "maxSquats", scaleFactor: 0.75, minTarget: 10, xpPerUnit: 1.5, tip: "Váha na celých chodidlech, kolena sledují špičky, plynulý pohyb." },
-      { id: "lunges", name: "Střídavé výpady vzad", muscle: "legs", unit: "opakování", calKey: "maxLunges", scaleFactor: 0.75, minTarget: 8, xpPerUnit: 1.8, tip: "Dlouhý krok vzad, zadní koleno těsně nad zem, pevný trup." },
-      { id: "glute_bridge", name: "Pánevní most (Glute Bridge)", muscle: "legs", unit: "opakování", calKey: "maxSquats", scaleFactor: 0.85, minTarget: 10, xpPerUnit: 1.4, tip: "Tlač paty do podložky a nahoře silně zatni hýžďové svaly." },
-      { id: "burpees", name: "Angličáky (Burpees)", muscle: "cardio", unit: "opakování", calKey: "maxLunges", scaleFactor: 0.5, minTarget: 5, xpPerUnit: 3.5, tip: "Plynulý přechod do prkna/kliku a dynamický výskok." },
-      { id: "mountain_climbers", name: "Horolezec (Mountain Climbers)", muscle: "cardio", unit: "opakování", calKey: "maxSquats", scaleFactor: 0.8, minTarget: 12, xpPerUnit: 1.3, tip: "Rychlé přitahování kolen k hrudníku ve vzporu se zpevněným středem." },
-      { id: "jumping_jacks", name: "Panáci (Jumping Jacks)", muscle: "cardio", unit: "opakování", calKey: "maxSquats", scaleFactor: 1.1, minTarget: 15, xpPerUnit: 1.0, tip: "Lehký dopad na špičky, plynulé paže i nohy pro rozpumpování kondice." },
-      { id: "deep_squat_hold", name: "Hluboký dřep s výdrží", muscle: "mobility", unit: "sekund", calKey: "maxMobility", scaleFactor: 0.75, minTarget: 20, xpPerUnit: 0.8, tip: "Klesni do hlubokého dřepu, paty co nejníž, lokty jemně tlač kolena ven a zhluboka dýchej." },
-      { id: "cat_cow", name: "Kočka-kráva (Cat-Cow)", muscle: "mobility", unit: "opakování", calKey: "maxPushups", scaleFactor: 0.7, minTarget: 8, xpPerUnit: 1.8, tip: "Na všech čtyřech střídej plynulé vyhrbení a prohnutí páteře sladěné s dechem." },
-      { id: "hip_flexor_stretch", name: "Protažení kyčlí (Hip Flexor)", muscle: "mobility", unit: "sekund", calKey: "maxMobility", scaleFactor: 0.85, minTarget: 25, xpPerUnit: 0.75, tip: "V kleku na jednom koleni podsaď pánev a jemně posuň boky vpřed (vystřídej strany)." },
-      { id: "thoracic_rotation", name: "Rotace hrudníku", muscle: "mobility", unit: "opakování", calKey: "maxLunges", scaleFactor: 0.65, minTarget: 8, xpPerUnit: 1.9, tip: "V pozici na čtyřech nebo v hlubokém výpadu otáčej hrudník a zvedej paži ke stropu." }
-    ];
-
-    const LEVEL_QUESTS = [
-      { id: "q_lv1_start", title: "První krůčky železné vůle", desc: "Odcvič celkem 3 libovolné série ve cvičení.", reqText: "Od Lv. 1", reqHeroLv: 1, type: "sets_total", target: 3, rewardXp: 80, rewardGold: 55, muscleBonus: "chest" },
-      { id: "q_lv2_mobility", title: "Pružné tělo, bystrá mysl", desc: "Dosáhni úrovně 2 u partie Mobilita & Flexibilita.", reqText: "Od Lv. 2 Hrdiny", reqHeroLv: 2, type: "muscle_lv", muscle: "mobility", target: 2, rewardXp: 120, rewardGold: 85, muscleBonus: "mobility" },
-      { id: "q_lv3_boss", title: "Křest ohněm v aréně", desc: "Poraz svého prvního Bosse v aréně.", reqText: "Od Lv. 2 Hrdiny", reqHeroLv: 2, type: "boss_wins", target: 1, rewardXp: 170, rewardGold: 120, muscleBonus: "legs" },
-      { id: "q_lv4_xp", title: "Harmonie bojovníka", desc: "Získej alespoň 500 celkových XP z tréninků a questů.", reqText: "Od Lv. 3 Hrdiny", reqHeroLv: 3, type: "total_xp_earned", target: 500, rewardXp: 240, rewardGold: 175, muscleBonus: "cardio" },
-      { id: "q_lv5_master", title: "Velmistr vlastní váhy", desc: "Dosáhni úrovně 4 u kterékoli svalové partie.", reqText: "Od Lv. 4 Hrdiny", reqHeroLv: 4, type: "any_muscle_lv", target: 4, rewardXp: 360, rewardGold: 270, muscleBonus: "back" }
-    ];
-
-    const ENCOUNTERS = [
-      {
-        id: "boss_golem",
-        kind: "Dungeon Boss",
-        name: "Železný Golem",
-        icon: "🗿",
-        recLevel: 1,
-        maxHp: 280,
-        bossAtk: 15,
-        playerMaxHp: 110,
-        rewardXp: 150,
-        rewardGold: 100,
-        trophy: "Jádro Železného Golema",
-        desc: "Kamenný strážce prvního patra. Proraz jeho pancíř kliky, dřepy a výpady.",
-        moves: ["pushups", "squats", "lunges"]
-      },
-      {
-        id: "boss_dragon",
-        kind: "World Boss",
-        name: "Stínový Drak",
-        icon: "🐉",
-        recLevel: 3,
-        maxHp: 520,
-        bossAtk: 24,
-        playerMaxHp: 135,
-        rewardXp: 290,
-        rewardGold: 210,
-        trophy: "Šupina Stínového Draka",
-        desc: "Okřídlený pán popela. Vyžaduje výbušné angličáky, diamantové kliky a pevný plank.",
-        moves: ["burpees", "diamond_pushups", "plank", "mountain_climbers"]
-      },
-      {
-        id: "boss_titan",
-        kind: "Raid Boss",
-        name: "Titán Flexibilního Jádra",
-        icon: "🏛️",
-        recLevel: 5,
-        maxHp: 820,
-        bossAtk: 34,
-        playerMaxHp: 165,
-        rewardXp: 480,
-        rewardGold: 360,
-        trophy: "Srdce Titána Rovnováhy",
-        desc: "Prastarý kolos vyžadující dokonalou souhru mobility, hlubokého dřepu s výdrží, planku a kliků.",
-        moves: ["deep_squat_hold", "plank", "pike_pushups", "hip_flexor_stretch"]
-      }
+        { id: 'pushups', name: 'Klasické kliky', muscle: 'chest', calKey: 'pushups', ratio: 0.65, unit: 'opak.', baseXp: 25, baseGold: 8, stat: 'str' },
+        { id: 'incline_pushups', name: 'Kliky se širokým úchopem', muscle: 'chest', calKey: 'pushups', ratio: 0.6, unit: 'opak.', baseXp: 24, baseGold: 8, stat: 'str' },
+        { id: 'superman', name: 'Superman (extenze zad)', muscle: 'back', calKey: 'pushups', ratio: 0.8, unit: 'opak.', baseXp: 22, baseGold: 7, stat: 'str' },
+        { id: 'door_row', name: 'Přítahy v předklonu / ručník', muscle: 'back', calKey: 'pushups', ratio: 0.7, unit: 'opak.', baseXp: 26, baseGold: 9, stat: 'str' },
+        { id: 'squats', name: 'Dřepy s vlastní vahou', muscle: 'legs', calKey: 'squats', ratio: 0.7, unit: 'opak.', baseXp: 28, baseGold: 9, stat: 'end' },
+        { id: 'lunges', name: 'Střídavé výpady', muscle: 'legs', calKey: 'lunges', ratio: 0.75, unit: 'opak.', baseXp: 28, baseGold: 9, stat: 'agi' },
+        { id: 'plank', name: 'Plank (výdrž)', muscle: 'core', calKey: 'plank', ratio: 0.8, unit: 's', baseXp: 26, baseGold: 8, stat: 'end' },
+        { id: 'crunches', name: 'Zkracovačky / Dead Bug', muscle: 'core', calKey: 'plank', ratio: 0.4, unit: 'opak.', baseXp: 22, baseGold: 7, stat: 'agi' },
+        { id: 'jacks', name: 'Jumping Jacks / Rychlá chůze (5 min)', muscle: 'cardio', calKey: 'squats', ratio: 1.2, unit: 'opak.', baseXp: 30, baseGold: 10, stat: 'end' },
+        { id: 'deep_squat', name: 'Hluboký dřep + protažení kyčlí', muscle: 'mobility', calKey: 'plank', ratio: 0.9, unit: 's', baseXp: 20, baseGold: 7, stat: 'mob' },
+        { id: 'thoracic', name: 'Kočka-kráva & rotace hrudníku', muscle: 'mobility', calKey: 'plank', ratio: 0.8, unit: 's', baseXp: 20, baseGold: 7, stat: 'mob' }
     ];
 
     const SHOP_ITEMS = [
-      { id: "weapon_blades", slot: "Zbraň", name: "Čepele Kalisteniky", icon: "🗡️", price: 65, bonusDesc: "+3 Síla & +15 % XP pro Hrudník/Záda", strBonus: 3, vitBonus: 0, agiBonus: 0, staBonus: 0 },
-      { id: "charm_lotus", slot: "Amulet", name: "Talisman Pružného Lotosu", icon: "🪷", price: 85, bonusDesc: "+4 Obratnost & +20 % XP pro Mobilitu", strBonus: 0, vitBonus: 0, agiBonus: 4, staBonus: 1 },
-      { id: "gloves_iron", slot: "Ruce", name: "Rukavice Železného Úchopu", icon: "🥊", price: 110, bonusDesc: "+3 Síla, +2 Výdrž & +20 % XP pro Paže", strBonus: 3, vitBonus: 0, agiBonus: 0, staBonus: 2 },
-      { id: "boots_titan", slot: "Nohy", name: "Boty Titánského Kroku", icon: "🥾", price: 135, bonusDesc: "+3 Odolnost, +3 Obratnost & +8 % Krit", strBonus: 0, vitBonus: 3, agiBonus: 3, staBonus: 0 },
-      { id: "armor_vanguard", slot: "Zbroj", name: "Kyrys Průkopníka", icon: "🦺", price: 185, bonusDesc: "+5 Odolnost & +25 % poškození Bossům", strBonus: 1, vitBonus: 5, agiBonus: 0, staBonus: 2 },
-      { id: "rune_blood", slot: "Relikvie", name: "Koruna Nekonečné Série", icon: "👑", price: 250, bonusDesc: "+3 ke všem statům & +25 % zlaťáků", strBonus: 3, vitBonus: 3, agiBonus: 3, staBonus: 3 }
+        { id: 'chalk', name: 'Magnézium šampionů', desc: '+10 % XP ze všech cviků', cost: 120, xpBonus: 0.10, dmgBonus: 0 },
+        { id: 'wraps', name: 'Zápěstní bandáže', desc: '+15 % poškození bossům', cost: 160, xpBonus: 0, dmgBonus: 0.15 },
+        { id: 'mat', name: 'Prémiová podložka', desc: '+15 % XP za Core a Mobilitu', cost: 200, xpBonus: 0.15, dmgBonus: 0 },
+        { id: 'belt', name: 'Opasek železné vůle', desc: '+20 % poškození bossům a +10 % XP', cost: 350, xpBonus: 0.10, dmgBonus: 0.20 }
     ];
 
-    function createDefaultState() {
-      const today = new Date().toISOString().slice(0, 10);
-      return {
-        level: 1,
-        xp: 0,
-        totalXpEarned: 0,
-        gold: 50,
-        streak: 1,
-        lastWorkoutDate: today,
-        calibration: {
-          maxPushups: 15,
-          maxSquats: 25,
-          maxPlank: 45,
-          maxLunges: 16,
-          maxMobility: 40
-        },
-        muscles: {
-          chest: { level: 1, xp: 0 },
-          back: { level: 1, xp: 0 },
-          core: { level: 1, xp: 0 },
-          legs: { level: 1, xp: 0 },
-          cardio: { level: 1, xp: 0 },
-          mobility: { level: 1, xp: 0 }
-        },
-        dailyDate: "",
-        dailies: [],
-        dailyStreak: 0,
-        lastAllDailiesDate: "",
-        claimedMilestones: [],
-        nutrition: { date: "", tier: "none" },
-        statsTracker: { setsCompleted: 0, bossWins: 0 },
-        claimedQuests: [],
-        ownedItems: [],
-        equippedItems: [],
-        trophies: []
-      };
-    }
+    const BOSSES = [
+        { name: 'Železný Golem', maxHp: 500, rewardGold: 100, trophy: '🗿 Jádro Železného Golema' },
+        { name: 'Stínový Pán Lenosti', maxHp: 850, rewardGold: 160, trophy: '🌑 Plášť Pána Lenosti' },
+        { name: 'Titán Gravitace', maxHp: 1300, rewardGold: 250, trophy: '⚡ Koruna Titána Gravitace' },
+        { name: 'Drak Kalisteniky', maxHp: 2000, rewardGold: 400, trophy: '🐉 Šupina Draka Kalisteniky' }
+    ];
 
-    // Safe deep migration from any older localStorage structure
-    function loadAndMigrateState() {
-      const base = createDefaultState();
-      try {
-        let raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          // Check legacy keys for migration
-          raw = localStorage.getItem("ironbody_rpg_complete_v2") || localStorage.getItem("ironbody_rpg_v1");
-        }
-        if (!raw) {
-          ensureDailies(base);
-          return base;
-        }
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== "object") {
-          ensureDailies(base);
-          return base;
-        }
-
-        const migrated = {
-          ...base,
-          ...parsed,
-          level: Math.max(1, Number(parsed.level) || 1),
-          xp: Math.max(0, Number(parsed.xp) || 0),
-          totalXpEarned: Math.max(0, Number(parsed.totalXpEarned) || 0),
-          gold: Math.max(0, Number(parsed.gold) || 0),
-          streak: Math.max(1, Number(parsed.streak) || 1),
-          calibration: {
-            maxPushups: Math.max(1, Number(parsed.calibration?.maxPushups) || base.calibration.maxPushups),
-            maxSquats: Math.max(1, Number(parsed.calibration?.maxSquats) || base.calibration.maxSquats),
-            maxPlank: Math.max(10, Number(parsed.calibration?.maxPlank) || base.calibration.maxPlank),
-            maxLunges: Math.max(4, Number(parsed.calibration?.maxLunges) || base.calibration.maxLunges),
-            maxMobility: Math.max(10, Number(parsed.calibration?.maxMobility) || base.calibration.maxMobility)
-          },
-          muscles: {
-            chest: { level: Math.max(1, Number(parsed.muscles?.chest?.level) || 1), xp: Math.max(0, Number(parsed.muscles?.chest?.xp) || 0) },
-            back: { level: Math.max(1, Number(parsed.muscles?.back?.level) || 1), xp: Math.max(0, Number(parsed.muscles?.back?.xp) || 0) },
-            core: { level: Math.max(1, Number(parsed.muscles?.core?.level) || 1), xp: Math.max(0, Number(parsed.muscles?.core?.xp) || 0) },
-            legs: { level: Math.max(1, Number(parsed.muscles?.legs?.level) || 1), xp: Math.max(0, Number(parsed.muscles?.legs?.xp) || 0) },
-            cardio: { level: Math.max(1, Number(parsed.muscles?.cardio?.level) || 1), xp: Math.max(0, Number(parsed.muscles?.cardio?.xp) || 0) },
-            mobility: { level: Math.max(1, Number(parsed.muscles?.mobility?.level) || 1), xp: Math.max(0, Number(parsed.muscles?.mobility?.xp) || 0) }
-          },
-          dailyStreak: Math.max(0, Number(parsed.dailyStreak ?? parsed.dailyQuestStreak) || 0),
-          lastAllDailiesDate: String(parsed.lastAllDailiesDate || ""),
-          claimedMilestones: Array.isArray(parsed.claimedMilestones) ? parsed.claimedMilestones : [],
-          nutrition: {
-            date: String(parsed.nutrition?.date ?? parsed.nutritionBuff?.date ?? ""),
-            tier: String(parsed.nutrition?.tier ?? parsed.nutritionBuff?.tier ?? "none")
-          },
-          statsTracker: {
-            setsCompleted: Math.max(0, Number(parsed.statsTracker?.setsCompleted) || 0),
-            bossWins: Math.max(0, Number(parsed.statsTracker?.bossWins) || 0)
-          },
-          claimedQuests: Array.isArray(parsed.claimedQuests) ? parsed.claimedQuests : [],
-          ownedItems: Array.isArray(parsed.ownedItems) ? parsed.ownedItems : [],
-          equippedItems: Array.isArray(parsed.equippedItems) ? parsed.equippedItems : [],
-          trophies: Array.isArray(parsed.trophies) ? parsed.trophies : []
-        };
-
-        ensureDailies(migrated);
-        return migrated;
-      } catch (err) {
-        ensureDailies(base);
-        return base;
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-      updateHeaderUI();
-    }
-
-    function hasEquipped(itemId) {
-      return Array.isArray(state.equippedItems) && state.equippedItems.includes(itemId);
-    }
-
-    function getHeroXpNeeded(lv) { return Math.round(100 * Math.pow(1.28, lv - 1)); }
-    function getMuscleXpNeeded(lv) { return Math.round(60 * Math.pow(1.25, lv - 1)); }
-
-    function getHeroTitle(lv) {
-      if (lv >= 10) return "Legenda Kalisteniky";
-      if (lv >= 7) return "Železný Šampion";
-      if (lv >= 5) return "Rytíř Vlastní Váhy";
-      if (lv >= 3) return "Zocelený Zápasník";
-      return "Učedník kalisteniky";
-    }
-
-    function calculateRpgStats() {
-      const m = state.muscles;
-      let str = 8 + (m.chest.level * 3) + (m.back.level * 2) + (m.legs.level * 1);
-      let vit = 10 + (m.core.level * 3) + (m.legs.level * 2) + (m.mobility.level * 1);
-      let agi = 8 + (m.cardio.level * 3) + (m.mobility.level * 3) + (m.back.level * 1);
-      let sta = 10 + (m.core.level * 2) + (m.cardio.level * 2) + (m.mobility.level * 2) + (m.legs.level * 1);
-
-      SHOP_ITEMS.forEach(item => {
-        if (hasEquipped(item.id)) {
-          str += item.strBonus || 0;
-          vit += item.vitBonus || 0;
-          agi += item.agiBonus || 0;
-          sta += item.staBonus || 0;
-        }
-      });
-
-      let critChance = Math.min(48, Math.round(5 + agi * 0.7));
-      if (hasEquipped("boots_titan")) critChance = Math.min(58, critChance + 8);
-      return { str, vit, agi, sta, critChance };
-    }
-
-    function getTargetForExercise(ex, targetCal = state.calibration, targetLv = state.level) {
-      const calVal = (targetCal && targetCal[ex.calKey]) ? targetCal[ex.calKey] : 15;
-      const levelBoost = 1 + (targetLv - 1) * 0.04;
-      return Math.max(ex.minTarget, Math.round(calVal * ex.scaleFactor * levelBoost));
-    }
-
-    function ensureDailies(targetState) {
-      const today = new Date().toISOString().slice(0, 10);
-      if (targetState.dailyDate === today && Array.isArray(targetState.dailies) && targetState.dailies.length === 3) {
-        return;
-      }
-      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-      if (targetState.lastAllDailiesDate && targetState.lastAllDailiesDate !== today && targetState.lastAllDailiesDate !== yesterday) {
-        targetState.dailyStreak = 0;
-      }
-
-      const pool = [
-        { exId: "pushups", sets: 3, title: "Ranní kovárna hrudníku" },
-        { exId: "squats", sets: 3, title: "Pilíře ze skály" },
-        { exId: "plank", sets: 2, title: "Železný střed těla" },
-        { exId: "burpees", sets: 2, title: "Dračí dech a kondice" },
-        { exId: "superman_pulls", sets: 3, title: "Křídla vlka" },
-        { exId: "deep_squat_hold", sets: 2, title: "Ohebnost hlubokého dřepu" }
-      ];
-      const dayNum = parseInt(today.replace(/-/g, ""), 10) || 1;
-      const chosen = [pool[dayNum % pool.length], pool[(dayNum + 2) % pool.length], pool[(dayNum + 4) % pool.length]];
-      const mult = 1 + Math.min(1.5, (targetState.dailyStreak || 0) * 0.1);
-
-      targetState.dailyDate = today;
-      targetState.dailies = chosen.map((item, idx) => {
-        const ex = EXERCISES.find(e => e.id === item.exId) || EXERCISES[0];
+    function defaultState() {
         return {
-          id: "daily_" + today + "_" + idx,
-          title: item.title,
-          exId: ex.id,
-          muscle: ex.muscle,
-          setsTotal: item.sets,
-          setsDone: 0,
-          perSetTarget: getTargetForExercise(ex, targetState.calibration, targetState.level),
-          unit: ex.unit,
-          rewardXp: Math.round((45 + idx * 15) * mult),
-          rewardGold: Math.round((30 + idx * 10) * mult),
-          completed: false
+            name: 'Melkyz',
+            level: 1,
+            xp: 0,
+            gold: 50,
+            streak: 1,
+            lastActiveDate: TODAY,
+            elixirDate: '',
+            stats: { str: 5, end: 5, agi: 5, mob: 5 },
+            muscles: {
+                chest: { level: 1, xp: 0 },
+                back: { level: 1, xp: 0 },
+                legs: { level: 1, xp: 0 },
+                core: { level: 1, xp: 0 },
+                cardio: { level: 1, xp: 0 },
+                mobility: { level: 1, xp: 0 }
+            },
+            calibration: { pushups: 15, squats: 25, plank: 45, lunges: 16 },
+            dailyQuests: {
+                date: TODAY,
+                setsDone: 0,
+                mobilityDone: false,
+                elixirDone: false
+            },
+            bossIndex: 0,
+            bossHp: 500,
+            trophies: [],
+            ownedItems: []
         };
-      });
     }
 
-    let state = loadAndMigrateState();
-    let currentTab = "hero";
-    let selectedMuscleFilter = "all";
-    let selectedEncounterId = ENCOUNTERS[0].id;
-    let activeBattle = null;
+    let state = loadLocalState();
+    let supabaseClient = null;
+    let dbProfileId = null;
+
+    function loadLocalState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return defaultState();
+            const parsed = JSON.parse(raw);
+            const base = defaultState();
+            return {
+                ...base,
+                ...parsed,
+                stats: { ...base.stats, ...(parsed.stats || {}) },
+                muscles: { ...base.muscles, ...(parsed.muscles || {}) },
+                calibration: { ...base.calibration, ...(parsed.calibration || {}) },
+                dailyQuests: { ...base.dailyQuests, ...(parsed.dailyQuests || {}) }
+            };
+        } catch (e) {
+            return defaultState();
+        }
+    }
+
+    function checkNewDay() {
+        if (state.lastActiveDate !== TODAY) {
+            const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+            state.streak = (state.lastActiveDate === yesterday) ? state.streak + 1 : 1;
+            state.lastActiveDate = TODAY;
+        }
+        if (state.dailyQuests.date !== TODAY) {
+            state.dailyQuests = {
+                date: TODAY,
+                setsDone: 0,
+                mobilityDone: false,
+                elixirDone: (state.elixirDate === TODAY)
+            };
+        }
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // --- SUPABASE INTEGRATION ---
+    function getSupabaseConfig() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || '{}');
+            return {
+                url: (saved.url || DEFAULT_SUPABASE_CONFIG.url || '').trim().replace(/\/$/, ''),
+                key: (saved.key || DEFAULT_SUPABASE_CONFIG.key || '').trim(),
+                profileCode: (saved.profileCode || DEFAULT_SUPABASE_CONFIG.profileCode || 'MELKYZ-01').trim()
+            };
+        } catch (e) {
+            return DEFAULT_SUPABASE_CONFIG;
+        }
+    }
+
+    function setSyncStatus(text, isError = false) {
+        const el = document.getElementById('sync-status');
+        if (!el) return;
+        el.textContent = 'Stav: ' + text;
+        el.style.borderColor = isError ? 'var(--danger)' : 'var(--border)';
+        el.style.color = isError ? '#fca5a5' : 'var(--text-main)';
+    }
+
+    function initSupabase() {
+        const cfg = getSupabaseConfig();
+        document.getElementById('sb-url').value = cfg.url;
+        document.getElementById('sb-key').value = cfg.key;
+        document.getElementById('sb-profile').value = cfg.profileCode;
+
+        if (!cfg.url || !cfg.key || !window.supabase) {
+            supabaseClient = null;
+            setSyncStatus('Pouze lokální úložiště (doplň URL a klíč)');
+            return false;
+        }
+        try {
+            supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+            setSyncStatus('Připraveno (' + cfg.profileCode + ')');
+            return true;
+        } catch (e) {
+            supabaseClient = null;
+            setSyncStatus('Chyba inicializace Supabase', true);
+            return false;
+        }
+    }
+
+    async function saveSupabaseConfig() {
+        const cfg = {
+            url: document.getElementById('sb-url').value.trim().replace(/\/$/, ''),
+            key: document.getElementById('sb-key').value.trim(),
+            profileCode: document.getElementById('sb-profile').value.trim() || 'MELKYZ-01'
+        };
+        localStorage.setItem(SB_CFG_KEY, JSON.stringify(cfg));
+        if (initSupabase()) {
+            showToast('Připojení uloženo, kontroluji profil...');
+            await syncFromSupabase();
+        }
+    }
+
+    async function syncFromSupabase() {
+        if (!supabaseClient) return;
+        const cfg = getSupabaseConfig();
+        setSyncStatus('Načítám ze Supabase...');
+        try {
+            const { data, error } = await supabaseClient
+                .from('profiles')
+                .select('*')
+                .eq('profile_code', cfg.profileCode)
+                .maybeSingle();
+
+            if (error) throw error;
+
+            if (data) {
+                dbProfileId = data.id;
+                if (data.game_state && Object.keys(data.game_state).length > 0) {
+                    const base = defaultState();
+                    state = {
+                        ...base,
+                        ...data.game_state,
+                        name: data.nickname || data.game_state.name || base.name,
+                        level: data.level ?? data.game_state.level ?? 1,
+                        xp: data.xp ?? data.game_state.xp ?? 0,
+                        gold: data.gold ?? data.game_state.gold ?? 50,
+                        streak: data.streak ?? data.game_state.streak ?? 1
+                    };
+                    checkNewDay();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    renderAll();
+                }
+                setSyncStatus('Synchronizováno (' + new Date().toLocaleTimeString('cs-CZ') + ')');
+                showToast('Data načtena ze Supabase');
+            } else {
+                setSyncStatus('Profil ' + cfg.profileCode + ' zatím v DB není – klikni na Nahrát lokální data');
+            }
+        } catch (err) {
+            console.error(err);
+            setSyncStatus('Chyba čtení: ' + (err.message || 'zkontroluj URL/klíč/RLS'), true);
+        }
+    }
+
+    async function pushProfileToSupabase(logEntry = null) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (!supabaseClient) return;
+
+        const cfg = getSupabaseConfig();
+        try {
+            const payload = {
+                profile_code: cfg.profileCode,
+                nickname: state.name,
+                level: state.level,
+                xp: state.xp,
+                gold: state.gold,
+                streak: state.streak,
+                game_state: state
+            };
+
+            const { data, error } = await supabaseClient
+                .from('profiles')
+                .upsert(payload, { onConflict: 'profile_code' })
+                .select('id')
+                .single();
+
+            if (error) throw error;
+            if (data && data.id) dbProfileId = data.id;
+
+            if (logEntry && dbProfileId) {
+                const { error: logErr } = await supabaseClient
+                    .from('workout_logs')
+                    .insert({
+                        profile_id: dbProfileId,
+                        activity_type: logEntry.activity_type,
+                        muscle_group: logEntry.muscle_group || null,
+                        exercise_name: logEntry.exercise_name,
+                        reps_or_seconds: logEntry.reps_or_seconds || 0,
+                        xp_earned: logEntry.xp_earned || 0,
+                        gold_earned: logEntry.gold_earned || 0,
+                        damage_dealt: logEntry.damage_dealt || 0
+                    });
+                if (logErr) throw logErr;
+            }
+
+            setSyncStatus('Uloženo v cloudu (' + new Date().toLocaleTimeString('cs-CZ') + ')');
+        } catch (err) {
+            console.error(err);
+            setSyncStatus('Offline / chyba zápisu: ' + (err.message || 'chyba'), true);
+        }
+    }
+
+    async function uploadLocalToSupabase() {
+        if (!supabaseClient) {
+            showToast('Nejdřív ulož Project URL a klíč!');
+            return;
+        }
+        setSyncStatus('Nahrávám lokální postup...');
+        await pushProfileToSupabase({
+            activity_type: 'milestone',
+            muscle_group: null,
+            exercise_name: 'Import lokálního postupu do Supabase',
+            reps_or_seconds: 0,
+            xp_earned: 0,
+            gold_earned: 0,
+            damage_dealt: 0
+        });
+        showToast('Lokální data nahrána do Supabase!');
+    }
+
+    // --- GAME LOGIC ---
+    function getXpMultiplier(muscle = null) {
+        let mult = 1.0;
+        if (state.elixirDate === TODAY) mult += 0.25;
+        state.ownedItems.forEach(id => {
+            const item = SHOP_ITEMS.find(i => i.id === id);
+            if (!item) return;
+            if (item.id === 'mat') {
+                if (muscle === 'core' || muscle === 'mobility') mult += item.xpBonus;
+            } else {
+                mult += item.xpBonus;
+            }
+        });
+        return mult;
+    }
+
+    function getDamageMultiplier() {
+        let mult = 1.0 + (state.stats.str * 0.03);
+        state.ownedItems.forEach(id => {
+            const item = SHOP_ITEMS.find(i => i.id === id);
+            if (item) mult += item.dmgBonus;
+        });
+        return mult;
+    }
+
+    function xpForNextLevel(lvl) {
+        return lvl * 100;
+    }
+
+    function addRewards(rawXp, rawGold, muscle = null, statKey = null, logEntry = null) {
+        const mult = getXpMultiplier(muscle);
+        const finalXp = Math.round(rawXp * mult);
+        const finalGold = Math.round(rawGold);
+
+        state.xp += finalXp;
+        state.gold += finalGold;
+
+        while (state.xp >= xpForNextLevel(state.level)) {
+            state.xp -= xpForNextLevel(state.level);
+            state.level += 1;
+            state.stats.str += 1;
+            state.stats.end += 1;
+            state.stats.agi += 1;
+            state.stats.mob += 1;
+            showToast(`🎉 LEVEL UP! Jsi úroveň ${state.level}!`);
+        }
+
+        if (muscle && state.muscles[muscle]) {
+            const m = state.muscles[muscle];
+            m.xp += finalXp;
+            while (m.xp >= m.level * 60) {
+                m.xp -= m.level * 60;
+                m.level += 1;
+            }
+        }
+
+        if (statKey && state.stats[statKey] !== undefined) {
+            state.stats[statKey] += 1;
+        }
+
+        if (logEntry) {
+            logEntry.xp_earned = finalXp;
+            logEntry.gold_earned = finalGold;
+        }
+
+        renderAll();
+        pushProfileToSupabase(logEntry);
+        return { finalXp, finalGold };
+    }
+
+    function activateElixir() {
+        if (state.elixirDate === TODAY) {
+            showToast('Elixír výživy už dnes působí!');
+            return;
+        }
+        state.elixirDate = TODAY;
+        state.dailyQuests.elixirDone = true;
+        const res = addRewards(20, 10, null, null, {
+            activity_type: 'nutrition_elixir',
+            exercise_name: 'Elixír výživy (Kalorické tabulky)',
+            reps_or_seconds: 1
+        });
+        showToast(`🧪 Elixír aktivován! +${res.finalXp} XP, +${res.finalGold} 🪙`);
+    }
+
+    function completeExercise(exId) {
+        const ex = EXERCISES.find(e => e.id === exId);
+        if (!ex) return;
+
+        const target = Math.max(5, Math.round((state.calibration[ex.calKey] || 15) * ex.ratio));
+        state.dailyQuests.setsDone += 1;
+        if (ex.muscle === 'mobility') state.dailyQuests.mobilityDone = true;
+
+        // Drobný pasivní zásah bossovi i při běžném tréninku
+        const passiveDmg = Math.round(15 * getDamageMultiplier());
+        damageBossInternal(passiveDmg, false);
+
+        const res = addRewards(ex.baseXp, ex.baseGold, ex.muscle, ex.stat, {
+            activity_type: 'exercise',
+            muscle_group: ex.muscle,
+            exercise_name: ex.name,
+            reps_or_seconds: target,
+            damage_dealt: passiveDmg
+        });
+
+        showToast(`✅ ${ex.name}: +${res.finalXp} XP, +${res.finalGold} 🪙 (-${passiveDmg} HP bossovi)`);
+    }
+
+    // --- BOSS & TIMER ---
+    let timerSeconds = 45;
     let timerInterval = null;
 
-    function getActiveNutritionMultiplier() {
-      const today = new Date().toISOString().slice(0, 10);
-      if (!state.nutrition || state.nutrition.date !== today) return 1.0;
-      if (state.nutrition.tier === "optimal") return 1.25;
-      if (state.nutrition.tier === "basic") return 1.10;
-      return 1.0;
-    }
-
-    function grantRewards({ muscleId = null, muscleXp = 0, heroXp = 0, gold = 0, reason = "" }) {
-      const nutMult = getActiveNutritionMultiplier();
-      let finalMuscleXp = Math.round(muscleXp * nutMult);
-      let finalHeroXp = Math.round(heroXp * nutMult);
-      let finalGold = gold;
-
-      if (hasEquipped("rune_blood")) {
-        finalGold = Math.round(finalGold * 1.25);
-      }
-      if (muscleId && ["chest", "back"].includes(muscleId) && (hasEquipped("weapon_blades") || hasEquipped("gloves_iron"))) {
-        finalMuscleXp = Math.round(finalMuscleXp * 1.18);
-      }
-      if (muscleId === "mobility" && hasEquipped("charm_lotus")) {
-        finalMuscleXp = Math.round(finalMuscleXp * 1.20);
-      }
-
-      const today = new Date().toISOString().slice(0, 10);
-      if (state.lastWorkoutDate !== today) {
-        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-        state.streak = (state.lastWorkoutDate === yesterday) ? state.streak + 1 : 1;
-        state.lastWorkoutDate = today;
-      }
-
-      let muscleLeveledUp = false;
-      if (muscleId && finalMuscleXp > 0 && state.muscles[muscleId]) {
-        const mObj = state.muscles[muscleId];
-        mObj.xp += finalMuscleXp;
-        while (mObj.xp >= getMuscleXpNeeded(mObj.level)) {
-          mObj.xp -= getMuscleXpNeeded(mObj.level);
-          mObj.level += 1;
-          muscleLeveledUp = true;
-          showToast("💪 " + MUSCLE_GROUPS[muscleId].name + " dosáhly Lv. " + mObj.level + "!", "emerald");
+    function toggleBossTimer() {
+        const btn = document.getElementById('btn-timer-toggle');
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = '▶️ Pokračovat';
+        } else {
+            btn.textContent = '⏸️ Pauza';
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds -= 1;
+                    updateTimerDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    btn.textContent = '✅ Hotovo!';
+                    showToast('⏱️ Čas vypršel! Klikni na Útok výdrží!');
+                }
+            }, 1000);
         }
-      }
-
-      let heroLeveledUp = false;
-      state.xp += finalHeroXp;
-      state.totalXpEarned += finalHeroXp;
-      while (state.xp >= getHeroXpNeeded(state.level)) {
-        state.xp -= getHeroXpNeeded(state.level);
-        state.level += 1;
-        heroLeveledUp = true;
-      }
-
-      state.gold += finalGold;
-      saveState();
-
-      if (heroLeveledUp) {
-        showToast("🎉 LEVEL UP! Nyní jsi Hrdina Lv. " + state.level + "!", "gold");
-      } else if (!muscleLeveledUp && reason) {
-        const parts = [];
-        if (finalMuscleXp > 0 && muscleId) parts.push("+" + finalMuscleXp + " XP (" + MUSCLE_GROUPS[muscleId].name + ")");
-        if (finalHeroXp > 0) parts.push("+" + finalHeroXp + " XP");
-        if (finalGold > 0) parts.push("+" + finalGold + " 🪙");
-        showToast(reason + ": " + parts.join(" • "), "default");
-      }
     }
 
-    function showToast(message, variant) {
-      const container = document.getElementById("toast-container");
-      if (!container) return;
-      const el = document.createElement("div");
-      let colors = "bg-gray-900/95 border-gray-700 text-gray-100";
-      if (variant === "gold") colors = "bg-amber-950/95 border-amber-400 text-amber-200 shadow-lg shadow-amber-500/20";
-      if (variant === "emerald") colors = "bg-emerald-950/95 border-emerald-400 text-emerald-200 shadow-lg shadow-emerald-500/20";
-      if (variant === "crimson") colors = "bg-rose-950/95 border-rose-500 text-rose-200 shadow-lg shadow-rose-500/20";
-
-      el.className = "px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-semibold text-center backdrop-blur-md transition-all duration-300 " + colors;
-      el.textContent = message;
-      container.appendChild(el);
-
-      setTimeout(() => {
-        el.classList.add("opacity-0", "-translate-y-2");
-        setTimeout(() => el.remove(), 300);
-      }, 2800);
-    }
-
-    function updateHeaderUI() {
-      const needed = getHeroXpNeeded(state.level);
-      const pct = Math.min(100, Math.round((state.xp / needed) * 100));
-      const lvEl = document.getElementById("hdr-level");
-      const titleEl = document.getElementById("hdr-title");
-      const barEl = document.getElementById("hdr-xp-bar");
-      const textEl = document.getElementById("hdr-xp-text");
-      const goldEl = document.getElementById("hdr-gold");
-      const streakEl = document.getElementById("hdr-streak");
-
-      if (lvEl) lvEl.textContent = "Lv. " + state.level;
-      if (titleEl) titleEl.textContent = getHeroTitle(state.level);
-      if (barEl) barEl.style.width = pct + "%";
-      if (textEl) textEl.textContent = state.xp + " / " + needed + " XP";
-      if (goldEl) goldEl.textContent = String(state.gold);
-      if (streakEl) streakEl.textContent = state.streak + "d";
-    }
-
-    function switchTab(tab) {
-      if (timerInterval) {
+    function resetBossTimer() {
         clearInterval(timerInterval);
         timerInterval = null;
-      }
-      currentTab = tab;
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.remove("text-amber-400", "bg-amber-500/15", "font-bold");
-        btn.classList.add("text-gray-400");
-      });
-      const activeBtn = document.getElementById("nav-" + tab);
-      if (activeBtn) {
-        activeBtn.classList.remove("text-gray-400");
-        activeBtn.classList.add("text-amber-400", "bg-amber-500/15");
-      }
-      render();
+        timerSeconds = 45;
+        document.getElementById('btn-timer-toggle').textContent = '▶️ Start časovače';
+        updateTimerDisplay();
     }
 
-    function render() {
-      const container = document.getElementById("main-content");
-      if (!container) return;
-      try {
-        if (currentTab === "hero") {
-          container.innerHTML = renderHeroTab();
-        } else if (currentTab === "train") {
-          container.innerHTML = renderTrainTab();
-        } else if (currentTab === "boss") {
-          container.innerHTML = renderBossTab();
-        } else if (currentTab === "shop") {
-          container.innerHTML = renderShopTab();
-        } else {
-          container.innerHTML = renderHeroTab();
-        }
-      } catch (err) {
-        container.innerHTML = '<div class="rpg-border rounded-2xl p-4 text-sm text-rose-300">Chyba vykreslení: ' + String(err.message || err) + '</div>';
-      }
+    function updateTimerDisplay() {
+        const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+        const secs = String(timerSeconds % 60).padStart(2, '0');
+        document.getElementById('boss-timer').textContent = `${mins}:${secs}`;
     }
 
-    // ==================== TAB 1: HRDINA ====================
-    function renderHeroTab() {
-      const stats = calculateRpgStats();
-      const cal = state.calibration;
-      const today = new Date().toISOString().slice(0, 10);
-      const currentNutTier = (state.nutrition && state.nutrition.date === today) ? state.nutrition.tier : "none";
-
-      const muscleCardsHtml = Object.values(MUSCLE_GROUPS).map(mg => {
-        const mData = state.muscles[mg.id] || { level: 1, xp: 0 };
-        const needed = getMuscleXpNeeded(mData.level);
-        const pct = Math.min(100, Math.round((mData.xp / needed) * 100));
-        return `
-          <div class="rpg-card rounded-2xl p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="text-xl bg-gray-800/90 w-9 h-9 rounded-xl flex items-center justify-center shrink-0">${mg.icon}</span>
-                <div>
-                  <div class="font-bold text-sm text-gray-100">${mg.name}</div>
-                  <div class="text-[11px] ${mg.textAccent} font-medium">${mg.statDesc}</div>
-                </div>
-              </div>
-              <div class="text-right shrink-0">
-                <span class="inline-block bg-gray-800 border border-gray-700 px-2.5 py-0.5 rounded-lg text-xs font-extrabold text-amber-400">
-                  Lv. ${mData.level}
-                </span>
-                <div class="text-[10px] text-gray-400 mt-0.5">${mData.xp} / ${needed} XP</div>
-              </div>
-            </div>
-            <div class="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r ${mg.color} transition-all duration-300" style="width: ${pct}%"></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      return `
-        <!-- 1. Daily Nutrition Elixir (Kalorické tabulky) -->
-        <section class="rpg-card rounded-3xl p-4 border ${currentNutTier !== "none" ? "border-emerald-500/50 bg-emerald-950/15" : "border-gray-800"} space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <span class="text-2xl">🧪</span>
-              <div>
-                <h2 class="font-bold text-sm text-gray-100">Elixír Výživy (Kalorické tabulky)</h2>
-                <p class="text-[11px] text-gray-400">Potvrď dnešní zápis jídla pro bonus k XP a denní zlaťáky</p>
-              </div>
-            </div>
-            <span class="text-[11px] px-2.5 py-1 rounded-xl font-extrabold shrink-0 ${currentNutTier === "optimal" ? "bg-emerald-500/20 text-emerald-300" : currentNutTier === "basic" ? "bg-amber-500/20 text-amber-300" : "bg-gray-800 text-gray-400"}">
-              ${currentNutTier === "optimal" ? "Aktivní: +25% XP" : currentNutTier === "basic" ? "Aktivní: +10% XP" : "Neaktivní"}
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" onclick="activateNutritionBuff('optimal')" class="py-2.5 px-3 rounded-xl text-xs font-bold border text-left transition active:scale-95 ${currentNutTier === "optimal" ? "bg-emerald-500/25 border-emerald-400 text-emerald-200" : "bg-gray-900 hover:bg-gray-800 border-emerald-500/35 text-emerald-300"}">
-              🟢 Splněny kalorie + bílkoviny (+25% XP)
-            </button>
-            <button type="button" onclick="activateNutritionBuff('basic')" class="py-2.5 px-3 rounded-xl text-xs font-bold border text-left transition active:scale-95 ${currentNutTier === "basic" ? "bg-amber-500/20 border-amber-400 text-amber-200" : "bg-gray-900 hover:bg-gray-800 border-gray-700 text-gray-300"}">
-              🟡 Základní zápis (+10% XP)
-            </button>
-          </div>
-        </section>
-
-        <!-- 2. 4 RPG Attributes Grid -->
-        <section class="rpg-border rounded-3xl p-4 space-y-3">
-          <div>
-            <h2 class="font-rpg font-bold text-base text-amber-400 tracking-wide">RPG Atributy Hrdiny</h2>
-            <p class="text-xs text-gray-400">Vypočteno ze svalových partií a nasazené výbavy</p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-gray-900/90 border border-rose-500/30 rounded-2xl p-3 flex items-center justify-between">
-              <div>
-                <div class="text-[11px] text-gray-400">Síla (Útok)</div>
-                <div class="text-xl font-extrabold text-rose-400">${stats.str}</div>
-              </div>
-              <span class="text-2xl">🗡️</span>
-            </div>
-            <div class="bg-gray-900/90 border border-emerald-500/30 rounded-2xl p-3 flex items-center justify-between">
-              <div>
-                <div class="text-[11px] text-gray-400">Odolnost (HP/Obrana)</div>
-                <div class="text-xl font-extrabold text-emerald-400">${stats.vit}</div>
-              </div>
-              <span class="text-2xl">🛡️</span>
-            </div>
-            <div class="bg-gray-900/90 border border-cyan-500/30 rounded-2xl p-3 flex items-center justify-between">
-              <div>
-                <div class="text-[11px] text-gray-400">Obratnost (Krit ${stats.critChance}%)</div>
-                <div class="text-xl font-extrabold text-cyan-400">${stats.agi}</div>
-              </div>
-              <span class="text-2xl">⚡</span>
-            </div>
-            <div class="bg-gray-900/90 border border-amber-500/30 rounded-2xl p-3 flex items-center justify-between">
-              <div>
-                <div class="text-[11px] text-gray-400">Výdrž (Stamina)</div>
-                <div class="text-xl font-extrabold text-amber-400">${stats.sta}</div>
-              </div>
-              <span class="text-2xl">🔋</span>
-            </div>
-          </div>
-        </section>
-
-        <!-- 3. 6 Muscle Groups -->
-        <section class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <h3 class="font-rpg font-bold text-sm text-gray-100 tracking-wide">Svalové Partie (6 Kategorií)</h3>
-            <span class="text-[11px] text-gray-400">Bez vybavení</span>
-          </div>
-          <div class="space-y-2">${muscleCardsHtml}</div>
-        </section>
-
-        <!-- 4. Performance Calibration Panel -->
-        <section class="rpg-card rounded-3xl p-4 border border-amber-500/30 space-y-3">
-          <div>
-            <h3 class="font-rpg font-bold text-sm text-amber-400 tracking-wide">⚙️ Kalibrace Výkonnosti</h3>
-            <p class="text-[11px] text-gray-400">Zadej svá maxima v 1 sérii – všechny cíle cviků, questů a bossů se přizpůsobí</p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5 text-xs">
-            <div class="bg-gray-950/70 p-2.5 rounded-xl border border-gray-800">
-              <label class="block text-gray-400 mb-1">Max kliky (op.)</label>
-              <input id="inline-cal-pushups" type="number" min="1" max="300" value="${cal.maxPushups}" class="w-full px-2.5 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-white font-bold" />
-            </div>
-            <div class="bg-gray-950/70 p-2.5 rounded-xl border border-gray-800">
-              <label class="block text-gray-400 mb-1">Max dřepy (op.)</label>
-              <input id="inline-cal-squats" type="number" min="1" max="500" value="${cal.maxSquats}" class="w-full px-2.5 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-white font-bold" />
-            </div>
-            <div class="bg-gray-950/70 p-2.5 rounded-xl border border-gray-800">
-              <label class="block text-gray-400 mb-1">Max plank (sek.)</label>
-              <input id="inline-cal-plank" type="number" min="10" max="600" value="${cal.maxPlank}" class="w-full px-2.5 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-white font-bold" />
-            </div>
-            <div class="bg-gray-950/70 p-2.5 rounded-xl border border-gray-800">
-              <label class="block text-gray-400 mb-1">Max výpady (op.)</label>
-              <input id="inline-cal-lunges" type="number" min="4" max="300" value="${cal.maxLunges}" class="w-full px-2.5 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-white font-bold" />
-            </div>
-            <div class="col-span-2 bg-gray-950/70 p-2.5 rounded-xl border border-gray-800">
-              <label class="block text-gray-400 mb-1">Výdrž v hlubokém dřepu / mobilitě (sek.)</label>
-              <input id="inline-cal-mobility" type="number" min="10" max="600" value="${cal.maxMobility}" class="w-full px-2.5 py-1.5 rounded-lg bg-gray-900 border border-gray-700 text-white font-bold" />
-            </div>
-          </div>
-
-          <button type="button" onclick="saveInlineCalibration()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-gray-950 font-extrabold text-xs tracking-wide shadow-md active:scale-95 transition">
-            Uložit kalibraci a přepočítat cíle
-          </button>
-        </section>
-      `;
-    }
-
-    function activateNutritionBuff(tier) {
-      const today = new Date().toISOString().slice(0, 10);
-      const isSame = state.nutrition && state.nutrition.date === today && state.nutrition.tier === tier;
-      if (isSame) return;
-
-      const firstToday = !state.nutrition || state.nutrition.date !== today;
-      state.nutrition = { date: today, tier: tier };
-
-      if (firstToday) {
-        grantRewards({
-          muscleId: "core",
-          muscleXp: 15,
-          heroXp: tier === "optimal" ? 30 : 15,
-          gold: tier === "optimal" ? 25 : 10,
-          reason: tier === "optimal"
-            ? "🧪 Elixír výživy (+25% XP & zlaťáky aktivovány)"
-            : "🧪 Elixír výživy (+10% XP aktivován)"
-        });
-      } else {
-        saveState();
-        showToast(tier === "optimal" ? "🧪 Elixír přepnut na +25% XP!" : "🧪 Elixír přepnut na +10% XP.", "emerald");
-      }
-      render();
-    }
-
-    function saveInlineCalibration() {
-      const pEl = document.getElementById("inline-cal-pushups");
-      const sEl = document.getElementById("inline-cal-squats");
-      const plEl = document.getElementById("inline-cal-plank");
-      const lEl = document.getElementById("inline-cal-lunges");
-      const mEl = document.getElementById("inline-cal-mobility");
-
-      state.calibration.maxPushups = Math.max(1, parseInt(pEl ? pEl.value : 15, 10) || 15);
-      state.calibration.maxSquats = Math.max(1, parseInt(sEl ? sEl.value : 25, 10) || 25);
-      state.calibration.maxPlank = Math.max(10, parseInt(plEl ? plEl.value : 45, 10) || 45);
-      state.calibration.maxLunges = Math.max(4, parseInt(lEl ? lEl.value : 16, 10) || 16);
-      state.calibration.maxMobility = Math.max(10, parseInt(mEl ? mEl.value : 40, 10) || 40);
-
-      state.dailies.forEach(d => {
-        if (!d.completed) {
-          const ex = EXERCISES.find(e => e.id === d.exId);
-          if (ex) d.perSetTarget = getTargetForExercise(ex);
-        }
-      });
-
-      saveState();
-      showToast("⚙️ Kalibrace uložena a všechny cíle přepočítány!", "gold");
-      render();
-    }
-
-    // ==================== TAB 2: QUESTY & CVIKY ====================
-    function renderTrainTab() {
-      const streakCount = state.dailyStreak || 0;
-      const multPct = streakCount * 10;
-
-      const milestonesHtml = DAILY_MILESTONES.map(m => {
-        const claimed = state.claimedMilestones.includes(m.days);
-        const unlocked = streakCount >= m.days;
-        return `
-          <div class="flex-1 min-w-[82px] rounded-2xl p-2.5 border text-center ${claimed ? "bg-emerald-950/35 border-emerald-500/45" : unlocked ? "bg-amber-500/15 border-amber-400 animate-pulse-glow" : "bg-gray-950/80 border-gray-800"}">
-            <div class="text-xs font-extrabold ${claimed ? "text-emerald-400" : unlocked ? "text-amber-300" : "text-gray-300"}">🎁 ${m.days} dní</div>
-            <div class="text-[10px] text-gray-400 truncate mt-0.5">${m.title}</div>
-            ${claimed
-              ? `<span class="inline-block mt-1.5 text-[10px] text-emerald-400 font-bold">✓ Otevřeno</span>`
-              : unlocked
-                ? `<button type="button" onclick="claimDailyMilestone(${m.days})" class="mt-1.5 w-full py-1 rounded-lg bg-amber-400 text-gray-950 text-[10px] font-extrabold active:scale-95">Otevřít</button>`
-                : `<span class="inline-block mt-1.5 text-[10px] text-gray-500">+${m.rewardXp} XP</span>`
+    function damageBossInternal(dmg, saveImmediately = true) {
+        const boss = BOSSES[state.bossIndex % BOSSES.length];
+        state.bossHp = Math.max(0, state.bossHp - dmg);
+        if (state.bossHp === 0) {
+            state.gold += boss.rewardGold;
+            if (!state.trophies.includes(boss.trophy)) {
+                state.trophies.push(boss.trophy);
             }
-          </div>
-        `;
-      }).join("");
-
-      const dailiesHtml = state.dailies.map(d => {
-        const ex = EXERCISES.find(e => e.id === d.exId) || EXERCISES[0];
-        const mg = MUSCLE_GROUPS[d.muscle];
-        const done = d.completed;
-        return `
-          <div class="rpg-card rounded-2xl p-3.5 border ${done ? "border-emerald-500/45 bg-emerald-950/15" : "border-gray-800"} flex items-center justify-between gap-3">
-            <div class="space-y-1 flex-1 min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[11px] px-2 py-0.5 rounded-md bg-gray-800 ${mg.textAccent} font-semibold">${mg.icon} ${mg.name}</span>
-                <span class="text-[11px] text-amber-400 font-bold">+${d.rewardXp} XP • +${d.rewardGold} 🪙</span>
-              </div>
-              <div class="font-bold text-sm text-gray-100 ${done ? "line-through text-gray-400" : ""}">
-                ${d.title}: ${d.setsTotal}× ${d.perSetTarget} ${d.unit} (${ex.name})
-              </div>
-              <div class="text-xs text-gray-400">
-                Série: <strong class="text-gray-200">${d.setsDone} / ${d.setsTotal}</strong>
-              </div>
-            </div>
-            <div class="shrink-0">
-              ${done
-                ? `<span class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold">✓ Splněno</span>`
-                : `<button type="button" onclick="completeDailyStep('${d.id}')" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-gray-950 font-extrabold text-xs shadow-md active:scale-95 transition">
-                     Splnit (${d.setsDone + 1}/${d.setsTotal})
-                   </button>`
-              }
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      const filterPills = [
-        { id: "all", label: "Vše (6)" },
-        ...Object.values(MUSCLE_GROUPS).map(m => ({ id: m.id, label: m.icon + " " + m.name.split(" ")[0] }))
-      ].map(f => {
-        const active = selectedMuscleFilter === f.id;
-        return `<button type="button" onclick="setMuscleFilter('${f.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${active ? "bg-amber-500 text-gray-950" : "bg-gray-800/90 text-gray-300 hover:bg-gray-700"}">${f.label}</button>`;
-      }).join("");
-
-      const filteredExercises = selectedMuscleFilter === "all"
-        ? EXERCISES
-        : EXERCISES.filter(e => e.muscle === selectedMuscleFilter);
-
-      const exercisesHtml = filteredExercises.map(ex => {
-        const mg = MUSCLE_GROUPS[ex.muscle];
-        const target = getTargetForExercise(ex);
-        return `
-          <div class="rpg-card rounded-2xl p-3.5 space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="space-y-1">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-sm">${mg.icon}</span>
-                  <h4 class="font-bold text-sm text-gray-100">${ex.name}</h4>
-                </div>
-                <p class="text-[11px] text-gray-400 leading-snug">${ex.tip}</p>
-              </div>
-              <span class="text-[10px] px-2 py-0.5 rounded-md bg-gray-800 ${mg.textAccent} font-semibold shrink-0">${mg.name.split(" ")[0]}</span>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 pt-1 border-t border-gray-800/80">
-              <div class="flex items-center gap-1.5">
-                <label class="text-[11px] text-gray-400">Počet (${ex.unit === "sekund" ? "s" : "op."}):</label>
-                <input id="reps-input-${ex.id}" type="number" min="1" max="600" value="${target}" class="w-16 px-2 py-1.5 rounded-xl bg-gray-950 border border-gray-700 text-center text-xs font-extrabold text-amber-300" />
-              </div>
-              <button type="button" onclick="logExerciseDirect('${ex.id}')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 text-xs font-extrabold shadow active:scale-95 transition">
-                ✓ Odcvičit
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      const questsHtml = LEVEL_QUESTS.map(q => {
-        const unlocked = state.level >= q.reqHeroLv;
-        const claimed = state.claimedQuests.includes(q.id);
-        const prog = getQuestProgress(q);
-        const ready = unlocked && !claimed && prog.current >= prog.max;
-
-        return `
-          <div class="rpg-card rounded-2xl p-3.5 border ${claimed ? "border-gray-800 opacity-60" : ready ? "border-amber-400 animate-pulse-glow" : "border-gray-800"} space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-base">${unlocked ? "📜" : "🔒"}</span>
-                <h4 class="font-bold text-sm text-gray-100">${q.title}</h4>
-              </div>
-              <span class="text-[11px] px-2 py-0.5 rounded-lg ${unlocked ? "bg-amber-500/15 text-amber-300" : "bg-gray-800 text-gray-400"} font-semibold">
-                ${q.reqText}
-              </span>
-            </div>
-            <p class="text-xs text-gray-400">${q.desc}</p>
-            <div class="flex items-center justify-between pt-1 gap-2">
-              <div class="text-[11px] text-gray-300">
-                Postup: <strong>${Math.min(prog.current, prog.max)} / ${prog.max}</strong> • <span class="text-amber-400 font-bold">+${q.rewardXp} XP, +${q.rewardGold} 🪙</span>
-              </div>
-              ${claimed
-                ? `<span class="text-xs text-emerald-400 font-bold">✓ Hotovo</span>`
-                : ready
-                  ? `<button type="button" onclick="claimQuest('${q.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-gray-950 text-xs font-extrabold active:scale-95">Vyzvednout</button>`
-                  : `<span class="text-[11px] text-gray-500">${unlocked ? "Probíhá" : "Zamčeno"}</span>`
-              }
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      return `
-        <!-- 1. Daily Quest Streak & Milestones -->
-        <section class="rpg-border rounded-3xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="font-rpg font-bold text-sm text-amber-400">Série Denních Questů &amp; Milníky</h2>
-              <p class="text-[11px] text-gray-400">Splň všechny 3 denní výzvy pro navýšení série a odměn</p>
-            </div>
-            <span class="text-xs px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-300 font-extrabold shrink-0">
-              🔥 ${streakCount}d (+${multPct}%)
-            </span>
-          </div>
-          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">${milestonesHtml}</div>
-        </section>
-
-        <!-- 2. 3 Daily Challenges -->
-        <section class="space-y-2">
-          <div class="flex items-center justify-between px-1">
-            <h3 class="font-rpg font-bold text-sm text-gray-100">Denní Výzvy (3 Úkoly)</h3>
-            <span class="text-[11px] text-gray-400">Škálováno kalibrací</span>
-          </div>
-          <div class="space-y-2">${dailiesHtml}</div>
-        </section>
-
-        <!-- 3. Bodyweight Exercises across all 6 categories -->
-        <section class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <h3 class="font-rpg font-bold text-sm text-gray-100">Cviky s Vlastní Váhou</h3>
-            <span class="text-[11px] text-gray-400">6 partií</span>
-          </div>
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">${filterPills}</div>
-          <div class="space-y-2.5">${exercisesHtml}</div>
-        </section>
-
-        <!-- 4. Level-gated Quests -->
-        <section class="space-y-2">
-          <div class="px-1">
-            <h3 class="font-rpg font-bold text-sm text-amber-400">Levelové Questy</h3>
-          </div>
-          <div class="space-y-2">${questsHtml}</div>
-        </section>
-      `;
-    }
-
-    function setMuscleFilter(id) {
-      selectedMuscleFilter = id;
-      render();
-    }
-
-    function completeDailyStep(dailyId) {
-      const d = state.dailies.find(x => x.id === dailyId);
-      if (!d || d.completed) return;
-
-      d.setsDone += 1;
-      state.statsTracker.setsCompleted += 1;
-      const ex = EXERCISES.find(e => e.id === d.exId) || EXERCISES[0];
-      const setMuscleXp = Math.round(d.perSetTarget * ex.xpPerUnit);
-
-      if (d.setsDone >= d.setsTotal) {
-        d.completed = true;
-        const allDoneToday = state.dailies.every(item => item.completed);
-        const today = new Date().toISOString().slice(0, 10);
-        let extra = "";
-        if (allDoneToday && state.lastAllDailiesDate !== today) {
-          state.dailyStreak = (state.dailyStreak || 0) + 1;
-          state.lastAllDailiesDate = today;
-          extra = " 🔥 Série denních questů: " + state.dailyStreak + "d!";
+            state.bossIndex += 1;
+            const nextBoss = BOSSES[state.bossIndex % BOSSES.length];
+            const scale = 1 + Math.floor(state.bossIndex / BOSSES.length) * 0.5;
+            state.bossHp = Math.round(nextBoss.maxHp * scale);
+            showToast(`🏆 BOSS PORAŽEN! +${boss.rewardGold} 🪙 a trofej!`);
         }
-
-        grantRewards({
-          muscleId: d.muscle,
-          muscleXp: setMuscleXp + 20,
-          heroXp: d.rewardXp,
-          gold: d.rewardGold,
-          reason: "Výzva \"" + d.title + "\" splněna" + extra
-        });
-      } else {
-        grantRewards({
-          muscleId: d.muscle,
-          muscleXp: setMuscleXp,
-          heroXp: 15,
-          gold: 5,
-          reason: "Série dokončena (" + d.setsDone + "/" + d.setsTotal + ")"
-        });
-      }
-      render();
-    }
-
-    function claimDailyMilestone(days) {
-      const m = DAILY_MILESTONES.find(x => x.days === days);
-      if (!m || state.claimedMilestones.includes(days) || (state.dailyStreak || 0) < days) return;
-
-      state.claimedMilestones.push(days);
-      if (m.trophy && !state.trophies.includes(m.trophy)) {
-        state.trophies.push(m.trophy);
-      }
-      grantRewards({
-        muscleId: "mobility",
-        muscleXp: 45,
-        heroXp: m.rewardXp,
-        gold: m.rewardGold,
-        reason: "🎁 Truhla milníku \"" + m.title + "\" otevřena"
-      });
-      render();
-    }
-
-    function logExerciseDirect(exId) {
-      const ex = EXERCISES.find(e => e.id === exId);
-      if (!ex) return;
-      const input = document.getElementById("reps-input-" + exId);
-      const val = Math.max(1, parseInt(input ? input.value : getTargetForExercise(ex), 10) || 1);
-
-      state.statsTracker.setsCompleted += 1;
-      const muscleXp = Math.max(5, Math.round(val * ex.xpPerUnit));
-      const heroXp = Math.max(8, Math.round(muscleXp * 0.65));
-      const gold = Math.max(4, Math.round(val * 0.35));
-
-      grantRewards({
-        muscleId: ex.muscle,
-        muscleXp: muscleXp,
-        heroXp: heroXp,
-        gold: gold,
-        reason: ex.name + " (" + val + " " + ex.unit + ")"
-      });
-      render();
-    }
-
-    function getQuestProgress(q) {
-      if (q.type === "sets_total") return { current: state.statsTracker.setsCompleted, max: q.target };
-      if (q.type === "muscle_lv") return { current: (state.muscles[q.muscle]?.level || 1), max: q.target };
-      if (q.type === "boss_wins") return { current: state.statsTracker.bossWins, max: q.target };
-      if (q.type === "total_xp_earned") return { current: state.totalXpEarned, max: q.target };
-      if (q.type === "any_muscle_lv") {
-        const maxLv = Math.max(...Object.values(state.muscles).map(m => m.level));
-        return { current: maxLv, max: q.target };
-      }
-      return { current: 0, max: 1 };
-    }
-
-    function claimQuest(questId) {
-      const q = LEVEL_QUESTS.find(x => x.id === questId);
-      if (!q || state.claimedQuests.includes(questId)) return;
-      state.claimedQuests.push(questId);
-      grantRewards({
-        muscleId: q.muscleBonus,
-        muscleXp: 40,
-        heroXp: q.rewardXp,
-        gold: q.rewardGold,
-        reason: "Quest \"" + q.title + "\" dokončen"
-      });
-      render();
-    }
-
-    // ==================== TAB 3: BOSS & DUNG ====================
-    function renderBossTab() {
-      if (activeBattle) return renderActiveBattleArena();
-
-      const selectorTabs = ENCOUNTERS.map(enc => {
-        const active = selectedEncounterId === enc.id;
-        return `
-          <button type="button" onclick="selectEncounter('${enc.id}')" class="flex-1 py-2.5 px-2 rounded-2xl border text-center transition ${active ? "bg-rose-500/20 border-rose-400 text-white shadow" : "bg-gray-900 border-gray-800 text-gray-400 hover:text-gray-200"}">
-            <div class="text-xl">${enc.icon}</div>
-            <div class="text-[11px] font-bold truncate mt-0.5">${enc.name.split(" ")[0]}</div>
-            <div class="text-[10px] text-amber-400 font-semibold">Lv. ${enc.recLevel}</div>
-          </button>
-        `;
-      }).join("");
-
-      const enc = ENCOUNTERS.find(e => e.id === selectedEncounterId) || ENCOUNTERS[0];
-      const recOk = state.level >= enc.recLevel;
-
-      return `
-        <section class="space-y-3">
-          <div class="px-1">
-            <h2 class="font-rpg font-bold text-base text-rose-400">Dungeony &amp; World Bossové</h2>
-            <p class="text-xs text-gray-400">Vyber protivníka a zaútoč odcvičením reálné mini-série</p>
-          </div>
-
-          <!-- Selector for 3 bosses -->
-          <div class="grid grid-cols-3 gap-2">${selectorTabs}</div>
-
-          <!-- Selected Boss Card -->
-          <div class="rpg-border rounded-3xl p-4 space-y-3.5">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-16 h-16 rounded-2xl bg-gray-900 border border-rose-500/40 flex items-center justify-center text-4xl shrink-0">
-                  ${enc.icon}
-                </div>
-                <div>
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">${enc.kind}</span>
-                  <h3 class="font-rpg font-bold text-lg text-gray-100">${enc.name}</h3>
-                  <div class="text-xs text-gray-400">HP: <strong class="text-rose-400">${enc.maxHp}</strong> • Útok: <strong class="text-amber-400">${enc.bossAtk}</strong></div>
-                </div>
-              </div>
-              <span class="text-xs px-2.5 py-1 rounded-xl shrink-0 ${recOk ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35" : "bg-amber-500/15 text-amber-300 border border-amber-500/35"} font-bold">
-                Dop. Lv. ${enc.recLevel}
-              </span>
-            </div>
-
-            <div class="space-y-1">
-              <div class="flex justify-between text-[11px] font-bold">
-                <span class="text-rose-300">Zdraví Bosse</span>
-                <span class="text-rose-400">${enc.maxHp} / ${enc.maxHp} HP</span>
-              </div>
-              <div class="w-full h-3 bg-gray-800 rounded-full overflow-hidden p-0.5">
-                <div class="h-full bg-gradient-to-r from-rose-600 to-red-400 rounded-full" style="width: 100%"></div>
-              </div>
-            </div>
-
-            <p class="text-xs text-gray-300 leading-relaxed">${enc.desc}</p>
-
-            <div class="bg-gray-950/75 rounded-2xl p-3 flex flex-wrap items-center justify-between text-xs gap-2 border border-gray-800">
-              <span class="text-gray-300">Odměna: <strong class="text-amber-400">+${enc.rewardXp} XP • +${enc.rewardGold} 🪙</strong></span>
-              <span class="text-emerald-400 font-semibold">🏆 ${enc.trophy}</span>
-            </div>
-
-            <button type="button" onclick="startBattle('${enc.id}')" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-extrabold text-sm tracking-wide shadow-lg shadow-rose-600/20 active:scale-95 transition">
-              ⚔️ Zahájit tahový souboj
-            </button>
-          </div>
-        </section>
-      `;
-    }
-
-    function selectEncounter(encId) {
-      selectedEncounterId = encId;
-      render();
-    }
-
-    function startBattle(encId) {
-      const enc = ENCOUNTERS.find(e => e.id === encId);
-      if (!enc) return;
-      const stats = calculateRpgStats();
-      const playerHp = enc.playerMaxHp + (stats.vit * 3);
-
-      activeBattle = {
-        enc: enc,
-        bossHp: enc.maxHp,
-        bossMaxHp: enc.maxHp,
-        playerHp: playerHp,
-        playerMaxHp: playerHp,
-        turn: 1,
-        maxTurns: 8,
-        currentExId: enc.moves[0],
-        log: ["Souboj s nepřítelem " + enc.name + " začal! Odcvič mini-sérii a udeř."],
-        timerLeft: null
-      };
-      const dot = document.getElementById("boss-dot");
-      if (dot) dot.classList.add("hidden");
-      render();
-    }
-
-    function renderActiveBattleArena() {
-      const b = activeBattle;
-      const enc = b.enc;
-      const ex = EXERCISES.find(e => e.id === b.currentExId) || EXERCISES[0];
-      const mg = MUSCLE_GROUPS[ex.muscle];
-      const repsRequired = Math.max(ex.minTarget, Math.round(getTargetForExercise(ex) * 0.75));
-      const bossPct = Math.max(0, Math.round((b.bossHp / b.bossMaxHp) * 100));
-      const playerPct = Math.max(0, Math.round((b.playerHp / b.playerMaxHp) * 100));
-      const isTimed = ex.unit === "sekund";
-
-      return `
-        <div id="battle-arena" class="rpg-border rounded-3xl p-4 space-y-3.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-rose-500/20 text-rose-300">
-              Kolo ${b.turn} / ${b.maxTurns}
-            </span>
-            <button type="button" onclick="fleeBattle()" class="text-xs text-gray-400 hover:text-gray-200 underline">
-              Ustoupit z boje
-            </button>
-          </div>
-
-          <div class="bg-gray-950/85 border border-rose-500/35 rounded-2xl p-3.5 text-center space-y-2">
-            <div id="boss-sprite" class="text-5xl transition-transform duration-200 select-none">${enc.icon}</div>
-            <h3 class="font-rpg font-bold text-lg text-rose-400">${enc.name}</h3>
-            <div class="space-y-1">
-              <div class="flex justify-between text-xs font-bold px-1">
-                <span class="text-rose-300">HP Bosse</span>
-                <span class="text-rose-400">${b.bossHp} / ${b.bossMaxHp}</span>
-              </div>
-              <div class="w-full h-3 bg-gray-800 rounded-full overflow-hidden p-0.5">
-                <div class="h-full bg-gradient-to-r from-rose-600 to-red-400 rounded-full transition-all duration-300" style="width: ${bossPct}%"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="bg-gray-900/90 border border-emerald-500/35 rounded-2xl p-3 space-y-1">
-            <div class="flex justify-between text-xs font-bold">
-              <span class="text-emerald-300">🛡️ Tvé Zdraví</span>
-              <span class="text-emerald-400">${b.playerHp} / ${b.playerMaxHp} HP</span>
-            </div>
-            <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
-              <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-300" style="width: ${playerPct}%"></div>
-            </div>
-          </div>
-
-          <div class="bg-gradient-to-br from-amber-500/15 to-orange-500/10 border border-amber-500/40 rounded-2xl p-4 space-y-3 text-center">
-            <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Útočná Mini-Série (${mg.name})</div>
-            <div class="text-lg sm:text-xl font-extrabold text-white">
-              ${repsRequired} ${ex.unit} – ${ex.name}
-            </div>
-            <p class="text-[11px] text-gray-300">${ex.tip}</p>
-
-            ${isTimed ? `
-              <div class="flex items-center justify-center gap-3 pt-1">
-                <span id="battle-timer-display" class="text-2xl font-mono font-extrabold text-cyan-300 bg-gray-950 px-4 py-1.5 rounded-xl border border-cyan-500/35">
-                  ${b.timerLeft !== null ? b.timerLeft + "s" : repsRequired + "s"}
-                </span>
-                <button type="button" onclick="startBattleTimer(${repsRequired})" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-xs font-bold active:scale-95">
-                  ⏱️ Spustit časovač
-                </button>
-              </div>
-            ` : ""}
-
-            <button type="button" onclick="executeBattleAttack(${repsRequired})" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-gray-950 font-extrabold text-sm shadow-lg shadow-amber-500/25 active:scale-95 transition">
-              ⚔️ Odcvičeno! Zaútočit
-            </button>
-          </div>
-
-          <div class="bg-gray-950/90 rounded-2xl p-3 border border-gray-800 space-y-1 max-h-24 overflow-y-auto text-xs">
-            ${b.log.map(line => '<div class="text-gray-300">• ' + line + '</div>').join("")}
-          </div>
-        </div>
-      `;
-    }
-
-    function startBattleTimer(seconds) {
-      if (timerInterval) clearInterval(timerInterval);
-      if (!activeBattle) return;
-      activeBattle.timerLeft = seconds;
-      const disp = document.getElementById("battle-timer-display");
-      if (disp) disp.textContent = activeBattle.timerLeft + "s";
-
-      timerInterval = setInterval(() => {
-        if (!activeBattle || activeBattle.timerLeft <= 0) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-          showToast("⏱️ Odpočet dokončen! Nyní zaútoč na bosse!", "gold");
-          return;
+        if (saveImmediately) {
+            renderAll();
+            pushProfileToSupabase();
         }
-        activeBattle.timerLeft -= 1;
-        const el = document.getElementById("battle-timer-display");
-        if (el) el.textContent = activeBattle.timerLeft + "s";
-      }, 1000);
     }
 
-    function executeBattleAttack(repsDone) {
-      if (!activeBattle) return;
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
+    function attackBoss(type) {
+        const elapsed = Math.max(15, 45 - timerSeconds);
+        const baseDmg = type === 'timer' ? Math.round(elapsed * 2.2) : 65;
+        const totalDmg = Math.round(baseDmg * getDamageMultiplier());
 
-      const b = activeBattle;
-      const stats = calculateRpgStats();
-      const ex = EXERCISES.find(e => e.id === b.currentExId) || EXERCISES[0];
-
-      let baseDmg = Math.round(48 + stats.str * 3.3 + repsDone * 1.15);
-      if (hasEquipped("armor_vanguard")) baseDmg = Math.round(baseDmg * 1.25);
-
-      const isCrit = (Math.random() * 100) < stats.critChance;
-      const finalDmg = isCrit ? Math.round(baseDmg * 1.65) : baseDmg;
-
-      b.bossHp = Math.max(0, b.bossHp - finalDmg);
-      state.statsTracker.setsCompleted += 1;
-
-      const mXp = Math.round(repsDone * ex.xpPerUnit);
-      state.muscles[ex.muscle].xp += mXp;
-      while (state.muscles[ex.muscle].xp >= getMuscleXpNeeded(state.muscles[ex.muscle].level)) {
-        state.muscles[ex.muscle].xp -= getMuscleXpNeeded(state.muscles[ex.muscle].level);
-        state.muscles[ex.muscle].level += 1;
-      }
-
-      const sprite = document.getElementById("boss-sprite");
-      if (sprite) {
-        sprite.classList.add("animate-shake");
-        setTimeout(() => sprite.classList.remove("animate-shake"), 450);
-      }
-
-      b.log.unshift(
-        isCrit
-          ? "💥 KRITICKÝ ZÁSAH! " + finalDmg + " poškození (" + ex.name + ")!"
-          : "⚔️ Zásah za " + finalDmg + " poškození pomocí " + ex.name + "."
-      );
-
-      if (b.bossHp <= 0) {
-        const enc = b.enc;
-        state.statsTracker.bossWins += 1;
-        if (!state.trophies.includes(enc.trophy)) {
-          state.trophies.push(enc.trophy);
-        }
-        activeBattle = null;
-        grantRewards({
-          muscleId: ex.muscle,
-          muscleXp: 40,
-          heroXp: enc.rewardXp,
-          gold: enc.rewardGold,
-          reason: "🏆 Vítězství nad " + enc.name
+        damageBossInternal(totalDmg, false);
+        const res = addRewards(30, 10, type === 'timer' ? 'core' : 'chest', 'str', {
+            activity_type: 'boss_attack',
+            muscle_group: type === 'timer' ? 'core' : 'chest',
+            exercise_name: type === 'timer' ? 'Boss výdrž (Plank)' : 'Boss výbušná série',
+            reps_or_seconds: type === 'timer' ? elapsed : 15,
+            damage_dealt: totalDmg
         });
-        render();
-        return;
-      }
 
-      const mitigation = Math.min(0.65, stats.vit * 0.015);
-      const bossDmg = Math.max(4, Math.round(b.enc.bossAtk * (1 - mitigation)));
-      b.playerHp = Math.max(0, b.playerHp - bossDmg);
-      b.log.unshift("🔥 " + b.enc.name + " vrací úder za " + bossDmg + " HP!");
-
-      if (b.playerHp <= 0 || b.turn >= b.maxTurns) {
-        const encName = b.enc.name;
-        activeBattle = null;
-        grantRewards({
-          muscleId: ex.muscle,
-          muscleXp: 15,
-          heroXp: 35,
-          gold: 15,
-          reason: "Boj s " + encName + " ukončen – získány zkušenosti"
-        });
-        render();
-        return;
-      }
-
-      b.turn += 1;
-      b.currentExId = b.enc.moves[(b.turn - 1) % b.enc.moves.length];
-      b.timerLeft = null;
-
-      saveState();
-      render();
-    }
-
-    function fleeBattle() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-      activeBattle = null;
-      showToast("Ustoupil jsi z arény.", "default");
-      render();
-    }
-
-    // ==================== TAB 4: KOVÁRNA & SÍŇ ====================
-    function renderShopTab() {
-      const itemsHtml = SHOP_ITEMS.map(item => {
-        const owned = state.ownedItems.includes(item.id);
-        const equipped = state.equippedItems.includes(item.id);
-        const canAfford = state.gold >= item.price;
-
-        let actionBtn = "";
-        if (equipped) {
-          actionBtn = `<button type="button" onclick="toggleEquip('${item.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-bold">✓ Nasazeno</button>`;
-        } else if (owned) {
-          actionBtn = `<button type="button" onclick="toggleEquip('${item.id}')" class="px-3.5 py-2 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-600 text-gray-200 text-xs font-bold">Nasadit</button>`;
-        } else {
-          actionBtn = `<button type="button" onclick="buyItem('${item.id}')" ${canAfford ? "" : "disabled"} class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition ${canAfford ? "bg-amber-500 hover:bg-amber-400 text-gray-950 shadow active:scale-95" : "bg-gray-800 text-gray-500 cursor-not-allowed"}">
-            Koupit (${item.price} 🪙)
-          </button>`;
-        }
-
-        return `
-          <div class="rpg-card rounded-2xl p-3.5 flex items-center justify-between gap-3 ${equipped ? "border-amber-500/50 bg-amber-500/5" : ""}">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-12 h-12 rounded-2xl bg-gray-950 border border-gray-800 flex items-center justify-center text-2xl shrink-0">
-                ${item.icon}
-              </div>
-              <div class="space-y-0.5 min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-gray-800 text-gray-400 font-bold">${item.slot}</span>
-                  <h4 class="font-bold text-sm text-gray-100 truncate">${item.name}</h4>
-                </div>
-                <p class="text-xs text-emerald-400 font-medium">${item.bonusDesc}</p>
-              </div>
-            </div>
-            <div class="shrink-0">${actionBtn}</div>
-          </div>
-        `;
-      }).join("");
-
-      const trophiesHtml = state.trophies.length
-        ? `<div class="flex flex-wrap gap-2">${state.trophies.map(t => '<span class="text-xs bg-amber-500/15 border border-amber-500/40 text-amber-300 px-3 py-1.5 rounded-xl font-semibold">🏆 ' + t + '</span>').join("")}</div>`
-        : `<p class="text-xs text-gray-500">Zatím nemáš žádné trofeje. Získej je porážkou bossů nebo otevřením truhel milníků!</p>`;
-
-      return `
-        <!-- 1. Forge Shop -->
-        <section class="space-y-3">
-          <div class="rpg-border rounded-2xl p-3.5 flex items-center justify-between">
-            <div>
-              <h2 class="font-rpg font-bold text-base text-amber-400">Kovárna &amp; Výbava</h2>
-              <p class="text-xs text-gray-400">6 předmětů s trvalými bonusy do statů a boje</p>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-[11px] text-gray-400">Měšec</div>
-              <div class="text-base font-extrabold text-amber-400">${state.gold} 🪙</div>
-            </div>
-          </div>
-          <div class="space-y-2.5">${itemsHtml}</div>
-        </section>
-
-        <!-- 2. Trophy Room -->
-        <section class="rpg-card rounded-3xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="font-rpg font-bold text-sm text-amber-400 tracking-wide">🏛️ Síň slávy (Trofeje &amp; Odznaky)</h3>
-            <span class="text-[11px] text-gray-400">${state.trophies.length} odemčeno</span>
-          </div>
-          ${trophiesHtml}
-        </section>
-
-        <!-- Reset button at very bottom -->
-        <div class="pt-2 pb-4 text-center">
-          <button type="button" onclick="openResetModal()" class="px-4 py-2.5 rounded-xl bg-rose-950/50 border border-rose-500/40 text-rose-300 text-xs font-bold hover:bg-rose-900/50 transition">
-            ⚠️ Resetovat postup
-          </button>
-        </div>
-      `;
+        if (type === 'timer') resetBossTimer();
+        showToast(`⚔️ Zásah za ${totalDmg} HP! (+${res.finalXp} XP)`);
     }
 
     function buyItem(itemId) {
-      const item = SHOP_ITEMS.find(i => i.id === itemId);
-      if (!item || state.ownedItems.includes(itemId) || state.gold < item.price) return;
-      state.gold -= item.price;
-      state.ownedItems.push(item.id);
-      state.equippedItems.push(item.id);
-      saveState();
-      showToast("🎒 Zakoupeno a nasazeno: " + item.name + "!", "gold");
-      render();
+        const item = SHOP_ITEMS.find(i => i.id === itemId);
+        if (!item || state.ownedItems.includes(itemId)) return;
+        if (state.gold < item.cost) {
+            showToast('Nemáš dostatek zlaťáků!');
+            return;
+        }
+        state.gold -= item.cost;
+        state.ownedItems.push(itemId);
+        renderAll();
+        pushProfileToSupabase({
+            activity_type: 'milestone',
+            exercise_name: `Nákup v kovárně: ${item.name}`,
+            reps_or_seconds: 1
+        });
+        showToast(`⚒️ Zakoupeno: ${item.name}`);
     }
 
-    function toggleEquip(itemId) {
-      if (!state.ownedItems.includes(itemId)) return;
-      if (state.equippedItems.includes(itemId)) {
-        state.equippedItems = state.equippedItems.filter(id => id !== itemId);
-        showToast("Předmět sundán.", "default");
-      } else {
-        state.equippedItems.push(itemId);
-        showToast("Předmět nasazen!", "emerald");
-      }
-      saveState();
-      render();
+    function saveCalibration() {
+        state.name = document.getElementById('cal-name').value.trim() || 'Hrdina';
+        state.calibration = {
+            pushups: Math.max(1, parseInt(document.getElementById('cal-pushups').value, 10) || 15),
+            squats: Math.max(1, parseInt(document.getElementById('cal-squats').value, 10) || 25),
+            plank: Math.max(10, parseInt(document.getElementById('cal-plank').value, 10) || 45),
+            lunges: Math.max(2, parseInt(document.getElementById('cal-lunges').value, 10) || 16)
+        };
+        renderAll();
+        pushProfileToSupabase();
+        showToast('🎯 Kalibrace uložena!');
     }
 
-    function openResetModal() {
-      const backdrop = document.getElementById("modal-backdrop");
-      const box = document.getElementById("modal-box");
-      if (!backdrop || !box) return;
-      box.innerHTML = `
-        <div class="space-y-4 text-center">
-          <div class="text-3xl">⚠️</div>
-          <h3 class="font-rpg font-bold text-base text-rose-400">Opravdu resetovat postup?</h3>
-          <p class="text-xs text-gray-300">Smažeš tím všechny levely svalů, zlaťáky, výbavu i trofeje a začneš znovu od Lv. 1.</p>
-          <div class="flex gap-2 pt-2">
-            <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-gray-800 text-gray-200 text-xs font-bold">Zrušit</button>
-            <button type="button" onclick="executeFullReset()" class="flex-1 py-3 rounded-xl bg-rose-600 text-white text-xs font-extrabold">Ano, resetovat</button>
-          </div>
-        </div>
-      `;
-      backdrop.classList.remove("hidden");
-      backdrop.classList.add("flex");
+    function resetGame() {
+        if (!confirm('Opravdu chceš resetovat lokální herní postup?')) return;
+        state = defaultState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        showToast('Lokální postup byl resetován.');
     }
 
-    function closeModal() {
-      const backdrop = document.getElementById("modal-backdrop");
-      if (!backdrop) return;
-      backdrop.classList.add("hidden");
-      backdrop.classList.remove("flex");
+    // --- RENDERING ---
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        btn.classList.add('active');
     }
 
-    function executeFullReset() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {}
-      state = createDefaultState();
-      ensureDailies(state);
-      activeBattle = null;
-      saveState();
-      closeModal();
-      showToast("Postup byl resetován. Nové dobrodružství začíná!", "default");
-      render();
+    function renderAll() {
+        // Header
+        document.getElementById('hdr-level').textContent = state.level;
+        document.getElementById('hdr-name').textContent = state.name;
+        document.getElementById('hdr-streak').textContent = state.streak;
+        document.getElementById('hdr-gold').textContent = state.gold;
+
+        const nextXp = xpForNextLevel(state.level);
+        const pct = Math.min(100, Math.round((state.xp / nextXp) * 100));
+        document.getElementById('hdr-xp-bar').style.width = pct + '%';
+        document.getElementById('hdr-xp-text').textContent = `${state.xp} / ${nextXp} XP`;
+
+        const bonusPct = Math.round((getXpMultiplier() - 1) * 100);
+        document.getElementById('hdr-buff-text').textContent = `Bonus XP: +${bonusPct} %`;
+
+        // Elixir
+        const elixirActive = state.elixirDate === TODAY;
+        document.getElementById('elixir-status').textContent = elixirActive ? 'Aktivní (+25 % XP)' : 'Neaktivní';
+        document.getElementById('elixir-status').style.color = elixirActive ? 'var(--success)' : 'var(--accent)';
+        const btnElixir = document.getElementById('btn-elixir');
+        btnElixir.disabled = elixirActive;
+        btnElixir.textContent = elixirActive ? '✅ Elixír výživy dnes aktivován' : 'Vypít Elixír výživy (+25 % XP dnes)';
+
+        // Quests
+        const q1 = state.dailyQuests.setsDone >= 3;
+        const q2 = state.dailyQuests.mobilityDone;
+        const q3 = state.dailyQuests.elixirDone;
+        const doneCount = [q1, q2, q3].filter(Boolean).length;
+        document.getElementById('quest-progress').textContent = `${doneCount}/3`;
+
+        document.getElementById('daily-quests-list').innerHTML = `
+            <div class="quest-item ${q1 ? 'quest-done' : ''}">
+                <span>${q1 ? '✅' : '⬜'} Odcvič alespoň 3 série (${Math.min(3, state.dailyQuests.setsDone)}/3)</span>
+                <span class="tag">+XP</span>
+            </div>
+            <div class="quest-item ${q2 ? 'quest-done' : ''}">
+                <span>${q2 ? '✅' : '⬜'} Zařaď 1× mobilitu / protažení</span>
+                <span class="tag">+MOB</span>
+            </div>
+            <div class="quest-item ${q3 ? 'quest-done' : ''}">
+                <span>${q3 ? '✅' : '⬜'} Aktivuj Elixír výživy</span>
+                <span class="tag">+25%</span>
+            </div>
+        `;
+
+        renderExercises();
+
+        // Boss
+        const boss = BOSSES[state.bossIndex % BOSSES.length];
+        const scale = 1 + Math.floor(state.bossIndex / BOSSES.length) * 0.5;
+        const maxHp = Math.round(boss.maxHp * scale);
+        document.getElementById('boss-name').textContent = `👹 ${boss.name} (Cyklus ${Math.floor(state.bossIndex / BOSSES.length) + 1})`;
+        document.getElementById('boss-hp-text').textContent = `${state.bossHp} / ${maxHp} HP`;
+        document.getElementById('boss-hp-fill').style.width = Math.min(100, Math.round((state.bossHp / maxHp) * 100)) + '%';
+
+        const trophiesEl = document.getElementById('trophies-list');
+        trophiesEl.innerHTML = state.trophies.length
+            ? state.trophies.map(t => `<div style="padding:4px 0; color: var(--gold); font-weight:600;">${t}</div>`).join('')
+            : 'Zatím jsi neporazil žádného bosse.';
+
+        // Shop
+        document.getElementById('shop-list').innerHTML = SHOP_ITEMS.map(item => {
+            const owned = state.ownedItems.includes(item.id);
+            return `
+                <div class="exercise-item">
+                    <div class="exercise-info">
+                        <h4>${item.name}</h4>
+                        <div class="subtext">${item.desc}</div>
+                    </div>
+                    <button class="btn btn-sm ${owned ? 'btn-secondary' : 'btn-warning'}" ${owned ? 'disabled' : ''} onclick="buyItem('${item.id}')">
+                        ${owned ? 'Vlastněno' : `🪙 ${item.cost}`}
+                    </button>
+                </div>
+            `;
+        }).join('');
+
+        // Hero Stats
+        document.getElementById('hero-stats-grid').innerHTML = `
+            <div class="stat-box"><div class="stat-label"><span>💪 Síla (STR)</span><span>+poškození</span></div><div class="stat-val">${state.stats.str}</div></div>
+            <div class="stat-box"><div class="stat-label"><span>🫀 Výdrž (END)</span><span>+kondice</span></div><div class="stat-val">${state.stats.end}</div></div>
+            <div class="stat-box"><div class="stat-label"><span>⚡ Obratnost (AGI)</span><span>+dynamika</span></div><div class="stat-val">${state.stats.agi}</div></div>
+            <div class="stat-box"><div class="stat-label"><span>🧘 Mobilita (MOB)</span><span>+rozsah</span></div><div class="stat-val">${state.stats.mob}</div></div>
+        `;
+
+        // Muscle levels
+        document.getElementById('muscle-levels-list').innerHTML = Object.keys(MUSCLE_NAMES).map(k => {
+            const m = state.muscles[k] || { level: 1, xp: 0 };
+            const req = m.level * 60;
+            const mpct = Math.min(100, Math.round((m.xp / req) * 100));
+            return `
+                <div class="muscle-row">
+                    <div class="muscle-top">
+                        <span>${MUSCLE_NAMES[k]}</span>
+                        <span>Lv. ${m.level} (${m.xp}/${req} XP)</span>
+                    </div>
+                    <div class="mini-bar"><div class="mini-fill" style="width:${mpct}%"></div></div>
+                </div>
+            `;
+        }).join('');
+
+        // Calibration inputs
+        document.getElementById('cal-name').value = state.name;
+        document.getElementById('cal-pushups').value = state.calibration.pushups;
+        document.getElementById('cal-squats').value = state.calibration.squats;
+        document.getElementById('cal-plank').value = state.calibration.plank;
+        document.getElementById('cal-lunges').value = state.calibration.lunges;
     }
 
-    // Immediate initialization
-    updateHeaderUI();
-    render();
-  </script>
+    function renderExercises() {
+        const filter = document.getElementById('muscle-filter').value;
+        const list = filter === 'all' ? EXERCISES : EXERCISES.filter(e => e.muscle === filter);
+        document.getElementById('exercises-list').innerHTML = list.map(ex => {
+            const target = Math.max(5, Math.round((state.calibration[ex.calKey] || 15) * ex.ratio));
+            return `
+                <div class="exercise-item">
+                    <div class="exercise-info">
+                        <h4>${ex.name}</h4>
+                        <div>
+                            <span class="tag">${MUSCLE_NAMES[ex.muscle]}</span>
+                            <span class="subtext">Cíl: <strong>${target} ${ex.unit}</strong> • +${ex.baseXp} XP</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm" onclick="completeExercise('${ex.id}')">Splnit</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Init
+    checkNewDay();
+    renderAll();
+    if (initSupabase()) {
+        syncFromSupabase();
+    }
+</script>
 </body>
 </html>
